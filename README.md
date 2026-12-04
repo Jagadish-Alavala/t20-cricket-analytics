@@ -152,6 +152,10 @@ time, so it doesn't need a restart. Files are written to a temporary name and sw
 reads a half-written file. The Impact Player study's tables are a dated study (November 2026) and are not
 refreshed.
 
+After a refresh, the script commits and pushes the two season tables to GitHub (only those two files, so
+nothing else in the folder is swept in), which keeps the hosted app current. The per-ball file stays local.
+Set `PUSH=0` to skip publishing.
+
 ## Credits
 
 - **Metric definitions:** Himanish Ganjoo, *[T20 Metrics: A Primer](https://hganjoo.github.io/t20basics/)*.
