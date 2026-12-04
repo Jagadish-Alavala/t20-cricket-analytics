@@ -2,7 +2,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from lib import (balls, footer, tiles, rank_tiles, heatmap, wheel, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
+from lib import (balls, footer, tiles, rank_tiles, heatmap, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
                  EXPLORER_PHASES as PHASE_LBL)
 
 DEF = {
@@ -180,6 +180,10 @@ with tab_ll:
                 100 * tagged.bowler_wkt.sum() / max(tagged.legal.sum(), 1)), "RAA saved per ball": 0.0}[metric]
             heatmap(cells, metric, ".2f" if metric != "Wicket %" else ".1f", mid, good_high=(metric == "Economy"))
             st.caption("Blue = good for the bowler, red = good for the batter. Cells with fewer than 5 balls are hidden.")
+    nwb = me[me.wide == 0].dropna(subset=["length"])
+    if len(nwb):
+        st.markdown("**What happens by length**: share of balls ending in a wicket, a dot, 1–3 runs, a four or a six")
+        outcome_bars(nwb.assign(out=nwb.bowler_wkt), "length", [l for l in LENGTHS if l in set(nwb.length)])
     st.markdown("**By length**")
     st.dataframe(bowl_table(me, "length", LENGTHS), width="stretch", column_config=NUM)
     st.markdown("**By line**")
@@ -232,8 +236,17 @@ with tab_w:
     z = me[(me.wide == 0)].dropna(subset=["zone"])
     h = st.radio("Against", ["Right", "Left"], horizontal=True, format_func=lambda x: f"{x}-handers")
     zz = z[z.bat_hand == h]
+    hv = me[(me.wide == 0) & (me.bat_hand == h)]
+    if hv.ang.notna().mean() >= 0.5:  # CA-recorded shot end points
+        a, b = st.columns(2)
+        with a:
+            n = wagon(hv, title=f"Every scoring shot vs {h.lower()}-handers")
+            st.caption(f"{n:,} scoring shots off his bowling.")
+        with b:
+            n = catch_map(hv, title="Where his catches were taken")
+            st.caption(f"{n} catches with a recorded position.")
     if len(zz) >= 20:
-        wheel(zz, h == "Left", title=f"vs {h.lower()}-handers · {int(zz.bat_runs.sum())} runs off the bat")
+        wheel(zz, h == "Left", title=f"Shot zones vs {h.lower()}-handers · {int(zz.bat_runs.sum())} runs off the bat")
     else:
         st.caption(f"Not enough balls against {h.lower()}-handers with a recorded shot area.")
     st.caption("Seen from behind the batter, bowler's end at the top; the off side is on the right for a right-hander, "
