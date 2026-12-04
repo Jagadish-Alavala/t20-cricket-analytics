@@ -170,7 +170,13 @@ with tab_p:
 # ---------------------------------------------------------------- lines and lengths
 with tab_ll:
     tagged = me.dropna(subset=["length", "line"])
-    st.caption(f"{len(tagged):,} of {len(me):,} balls in view have both line and length recorded in the commentary.")
+    with_len = me.dropna(subset=["length"])
+    if len(tagged) < 0.3 * len(with_len):  # line mostly not recorded (T20 Blast): fall back to length only
+        tagged = with_len.assign(line="All lines")
+        st.caption(f"Line is recorded for only {me.line.notna().mean():.0%} of these balls, so the pitch map shows "
+                   f"length only ({len(with_len):,} of {len(me):,} balls).")
+    else:
+        st.caption(f"{len(tagged):,} of {len(me):,} balls in view have both line and length recorded in the commentary.")
     if len(tagged):
         has_ctrl = tagged.ctrl.notna().mean() >= 0.5
         metric = st.radio("Colour by", ["Strike rate", "RAA per ball"] + (["Control %"] if has_ctrl else []), horizontal=True)

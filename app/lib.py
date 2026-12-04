@@ -220,7 +220,7 @@ def rank_tiles(field, who, cols, label):
 # usual place on the pitch (lengths for pace: yorker 0-2 m from the stumps ... short 10 m+). Full tosses don't pitch.
 LEN_M = {"Yorker": (0, 2), "Full": (2, 6), "Good": (6, 8), "Back of length": (8, 10), "Short": (10, 14)}
 LINE_M = {"Wide off": (-1.0, -0.55), "Outside off": (-0.55, -0.15), "Stumps": (-0.15, 0.15), "Leg": (0.15, 0.55),
-          "Wide leg": (0.55, 1.0)}
+          "Wide leg": (0.55, 1.0), "All lines": (-1.0, 1.0)}  # "All lines": length-only view when line isn't recorded
 
 
 def pitch_map(cells, metric, fmt, mid, good_high=True, sequential=False, left_handed=False, height=620):
@@ -258,8 +258,9 @@ def pitch_map(cells, metric, fmt, mid, good_high=True, sequential=False, left_ha
     lens = pd.DataFrame({"t": [f"{k} · {a}-{b} m" if k != "Short" else "Short · 10 m+" for k, (a, b) in LEN_M.items()],
                          "x": [-1.62] * 5, "y": [(a + b) / 2 for a, b in LEN_M.values()]})
     len_lab = alt.Chart(lens).mark_text(align="right", fontSize=11, color=INK2).encode(x="x:Q", y="y:Q", text="t:N")
-    lines = pd.DataFrame({"t": list(LINE_M), "x": [flip * (a + b) / 2 for a, b in LINE_M.values()],
-                          "y": [-1.45, -0.95, -1.45, -0.95, -1.45]})  # staggered so neighbours don't collide
+    shown = [l for l in LINE_M if l != "All lines"] if (c.line != "All lines").any() else ["All lines"]
+    lines = pd.DataFrame({"t": shown, "x": [flip * sum(LINE_M[l]) / 2 for l in shown],
+                          "y": [-1.45, -0.95, -1.45, -0.95, -1.45][:len(shown)]})  # staggered so neighbours don't collide
     line_lab = alt.Chart(lines).mark_text(fontSize=10, color=MUTED, angle=0).encode(x="x:Q", y="y:Q", text="t:N")
     chart = alt.layer(pitch, crease, stumps, rect, val, cnt, len_lab, line_lab).resolve_scale(color="independent")
     st.altair_chart(chart.properties(height=height), width="stretch")
