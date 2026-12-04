@@ -216,20 +216,53 @@ def rank_tiles(field, who, cols, label):
     tiles(items, min_w=170)
 
 
-def heatmap(cells, metric, fmt, mid, good_high=True, height=330, sequential=False):
-    """Line x length grid. cells: one row per (length, line) with the metric column. Diverging: red = good for
-    the batter, blue = good for the bowler, grey = average. Sequential: one blue hue, darker = less."""
+# Pitch-map geometry, in metres. No ball-tracking in public commentary, so each line/length band is drawn at its
+# usual place on the pitch (lengths for pace: yorker 0-2 m from the stumps ... short 10 m+). Full tosses don't pitch.
+LEN_M = {"Yorker": (0, 2), "Full": (2, 6), "Good": (6, 8), "Back of length": (8, 10), "Short": (10, 14)}
+LINE_M = {"Wide off": (-1.0, -0.55), "Outside off": (-0.55, -0.15), "Stumps": (-0.15, 0.15), "Leg": (0.15, 0.55),
+          "Wide leg": (0.55, 1.0)}
+
+
+def pitch_map(cells, metric, fmt, mid, good_high=True, sequential=False, left_handed=False, height=620):
+    """Line x length pitch map seen from the bowler's end, stumps at the top. cells: one row per (length, line) with
+    `balls` and the metric. Diverging: red = good for the batter, blue = good for the bowler, grey = average.
+    A right-hander's off side is on the left from the bowler's end; mirrored for a left-hander."""
     import altair as alt
+    flip = -1 if left_handed else 1
+    c = cells.assign(length=cells.length.astype(str), line=cells.line.astype(str))
+    c = c[c.length.isin(list(LEN_M)) & c.line.isin(list(LINE_M))].copy()
+    c["y"], c["y2"] = c.length.map(lambda l: LEN_M[l][0]), c.length.map(lambda l: LEN_M[l][1])
+    xa, xb = c.line.map(lambda l: LINE_M[l][0] * flip), c.line.map(lambda l: LINE_M[l][1] * flip)
+    c["x"], c["x2"] = np.minimum(xa, xb), np.maximum(xa, xb)
+    c["cx"], c["cy"] = (c.x + c.x2) / 2, (c.y + c.y2) / 2
+    c["n"] = c.balls.astype(int).astype(str) + "b"
+    X = alt.X("x:Q", scale=alt.Scale(domain=[-2.75, 1.65]), axis=None)
+    Y = alt.Y("y:Q", scale=alt.Scale(domain=[-1.6, 14.4], reverse=True), axis=None)
     ends = ["#3987e5", "#e66767"] if good_high else ["#e66767", "#3987e5"]
     scale = (alt.Scale(range=SEQ) if sequential else
              alt.Scale(range=[ends[0], DIV_MID, ends[1]], domainMid=mid, interpolate="lab"))
-    base = alt.Chart(cells).encode(x=alt.X("line:N", sort=LINES, title=None, axis=alt.Axis(orient="top", labelAngle=0, labelLimit=0, labelOverlap=False, labelFontSize=11)),
-                                   y=alt.Y("length:N", sort=LENGTHS, title=None))
-    tips = [alt.Tooltip(f"{c}:Q", format=".2f") if c != "balls" else c for c in cells.columns if c not in ("length", "line")]
-    st.altair_chart((base.mark_rect(cornerRadius=3, stroke=SURFACE, strokeWidth=2).encode(color=alt.Color(f"{metric}:Q", scale=scale), tooltip=["length", "line"] + tips)
-                     + base.mark_text(fontSize=13, fontWeight="bold").encode(text=alt.Text(f"{metric}:Q", format=fmt),
-                                                                             color=alt.value("#ffffff")))
-                    .properties(height=height), width="stretch")
+    pitch = alt.Chart(pd.DataFrame({"x": [-1.52], "x2": [1.52], "y": [-1.2], "y2": [14.4]})).mark_rect(
+        color="#1d1c1a", stroke=GRID, cornerRadius=4).encode(x=X, x2="x2:Q", y=Y, y2="y2:Q")
+    crease = alt.Chart(pd.DataFrame({"x": [-1.52], "x2": [1.52], "y": [0]})).mark_rule(color=INK2, strokeWidth=1.5).encode(
+        x="x:Q", x2="x2:Q", y="y:Q")
+    stumps = alt.Chart(pd.DataFrame({"x": [-0.135, -0.02, 0.095], "x2": [-0.095, 0.02, 0.135], "y": [-0.8] * 3, "y2": [-0.05] * 3})
+                       ).mark_rect(color=INK).encode(x="x:Q", x2="x2:Q", y="y:Q", y2="y2:Q")
+    tips = ["length", "line", "balls"] + [alt.Tooltip(f"{k}:Q", format=".2f") for k in c.columns[:len(cells.columns)]
+                                         if k not in ("length", "line", "balls") and pd.api.types.is_numeric_dtype(c[k])]
+    rect = alt.Chart(c).mark_rect(stroke="#121211", strokeWidth=2, cornerRadius=3).encode(
+        x="x:Q", x2="x2:Q", y="y:Q", y2="y2:Q", color=alt.Color(f"{metric}:Q", scale=scale, legend=alt.Legend(
+            orient="bottom", title=metric, gradientLength=220)), tooltip=tips)
+    val = alt.Chart(c).mark_text(fontSize=13, fontWeight="bold", color="#ffffff", dy=-6).encode(
+        x="cx:Q", y="cy:Q", text=alt.Text(f"{metric}:Q", format=fmt))
+    cnt = alt.Chart(c).mark_text(fontSize=9, color="#e6e4dd", opacity=.8, dy=9).encode(x="cx:Q", y="cy:Q", text="n:N")
+    lens = pd.DataFrame({"t": [f"{k} · {a}-{b} m" if k != "Short" else "Short · 10 m+" for k, (a, b) in LEN_M.items()],
+                         "x": [-1.62] * 5, "y": [(a + b) / 2 for a, b in LEN_M.values()]})
+    len_lab = alt.Chart(lens).mark_text(align="right", fontSize=11, color=INK2).encode(x="x:Q", y="y:Q", text="t:N")
+    lines = pd.DataFrame({"t": list(LINE_M), "x": [flip * (a + b) / 2 for a, b in LINE_M.values()],
+                          "y": [-1.45, -0.95, -1.45, -0.95, -1.45]})  # staggered so neighbours don't collide
+    line_lab = alt.Chart(lines).mark_text(fontSize=10, color=MUTED, angle=0).encode(x="x:Q", y="y:Q", text="t:N")
+    chart = alt.layer(pitch, crease, stumps, rect, val, cnt, len_lab, line_lab).resolve_scale(color="independent")
+    st.altair_chart(chart.properties(height=height), width="stretch")
 
 
 def _field(R=205, inner=True):
