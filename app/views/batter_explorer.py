@@ -2,7 +2,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from lib import (balls, footer, tiles, rank_tiles, heatmap, wheel, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
+from lib import (balls, footer, tiles, rank_tiles, heatmap, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
                  EXPLORER_PHASES as PHASE_LBL)
 
 DEF = {
@@ -117,7 +117,7 @@ NUM = {c: st.column_config.NumberColumn(format="%.1f") for c in ["Control %", "S
 NUM["RAA/ball"] = st.column_config.NumberColumn(format="%+.3f")
 NUM["In the air %"] = st.column_config.NumberColumn(format="%.0f")
 
-tab_p, tab_ll, tab_sh, tab_s = st.tabs(["Profile", "Lines and lengths", "Shots and dismissals", "Shot areas"])
+tab_p, tab_ll, tab_s, tab_sh = st.tabs(["Profile", "Lines and lengths", "Shot areas", "Deliveries and dismissals"])
 
 # ---------------------------------------------------------------- profile (filters except league and years)
 with tab_p:
@@ -182,39 +182,115 @@ with tab_ll:
                "Control %": float(100 * tagged.ctrl.mean()) if has_ctrl else 0.0}[metric]
         heatmap(g.drop(columns=["ctrl", "raa"]), metric, ".2f" if metric == "RAA per ball" else ".0f", mid)
         st.caption("Red = good for the batter, blue = good for the bowler. Cells with fewer than 5 balls are hidden.")
+    if me.length.notna().any():
+        st.markdown("**What happens by length**: share of balls ending in a dismissal, a dot, 1–3 runs, a four or a six")
+        outcome_bars(me.dropna(subset=["length"]), "length", [l for l in LENGTHS if l in set(me.length.dropna())])
     st.markdown("**By length**")
     st.dataframe(zone_table(me, "length", LENGTHS), width="stretch", column_config=NUM)
     st.markdown("**By line**")
     st.dataframe(zone_table(me, "line", LINES), width="stretch", column_config=NUM)
 
-# ---------------------------------------------------------------- shots, deliveries and dismissals
+# ---------------------------------------------------------------- shot areas (BatLens-style layout, our data)
+def shot_quality(field_balls, x):
+    """Intent: the strike rate an average batter scores on the shots he chose (selection).
+    Efficacy: his runs / the average batter's on the same shots. Control index: same ratio for control.
+    Baseline: every batter under the current filters, by shot and phase."""
+    base = field_balls.dropna(subset=["shot"])
+    ref = base.groupby(["shot", "phase"], observed=True).agg(e_runs=("bat_runs", "mean"), e_ctrl=("ctrl", "mean"))
+    m = x.dropna(subset=["shot"]).join(ref, on=["shot", "phase"])
+    rows = []
+    for name, g in list(m.groupby("phase", observed=True)) + [("All", m)]:
+        if len(g) < 10:
+            continue
+        c = g.dropna(subset=["ctrl", "e_ctrl"])
+        rows.append({"Phase": PHASE_LBL.get(name, name), "Intent (SR)": 100 * g.e_runs.mean(),
+                     "Efficacy": g.bat_runs.sum() / g.e_runs.sum() if g.e_runs.sum() else np.nan,
+                     "Control index": c.ctrl.mean() / c.e_ctrl.mean() if len(c) >= 0.5 * len(g) and c.e_ctrl.mean() else np.nan,
+                     "Balls": len(g)})
+    t = pd.DataFrame(rows)
+    order = [PHASE_LBL[p] for p in PHASE_LBL] + ["All"]
+    return t.set_index("Phase").reindex([o for o in order if o in set(t.Phase)]) if len(t) else t
+
+
+with tab_s:
+    shots = sorted(me.shot.dropna().unique())
+    pick = st.selectbox("Shot type", ["All shots"] + shots, key="shot_pick")
+    sv = me if pick == "All shots" else me[me.shot == pick]
+    has_xy = sv.ang.notna().mean() >= 0.5
+    st.caption(f"{len(sv):,} balls shown. " + ("Wagon wheel and catch map use Cricket Australia's recorded shot end "
+               "points." if has_xy else "This view is mostly BCCI commentary, which names the fielding position but "
+               "has no shot coordinates, so the wagon wheel and catch map need CA-recorded matches (BBL, T20 Blast, "
+               "CPL, most non-India T20Is)."))
+    if has_xy:
+        a, b = st.columns(2)
+        with a:
+            st.markdown("**Wagon wheel**: every scoring shot")
+            n = wagon(sv)
+            st.caption(f"{n:,} scoring shots. Bowler at the top; off side on the {'left' if lhb else 'right'}.")
+        with b:
+            st.markdown("**Catch map**: where he has been caught")
+            n = catch_map(sv)
+            st.caption(f"{n} catches with a recorded position.")
+    z = sv.dropna(subset=["zone"])
+    if len(z):
+        a, b = st.columns([1.15, 1])
+        with a:
+            st.markdown("**Shot zones**: share of runs by 45° sector, with strike rate and balls")
+            g = wheel(z, lhb)
+            st.caption(f"Seen from behind the batter, bowler at the top, off side on the {'left' if lhb else 'right'}. "
+                       "Wedge area is proportional to the share of runs.")
+        with b:
+            st.markdown("**By shot**: ranked by balls faced")
+            sh = me.dropna(subset=["shot"])
+            t = zone_table(sh, "shot")
+            if sh.aerial.notna().mean() >= 0.5:  # CA data only
+                t.insert(0, "In the air %", 100 * sh.groupby("shot", observed=True).aerial.mean())
+            cols = [c for c in ["Control %", "In the air %", "SR", "Balls/dis", "Balls", "% of balls"] if c in t.columns]
+            st.dataframe(t[cols], width="stretch", height=380, column_config=NUM)
+    sq = shot_quality(f, me)
+    if len(sq):
+        sq = sq.dropna(axis=1, how="all")  # control index only where control is recorded
+        st.markdown("**Shot quality**: how his shot selection (intent) and execution (efficacy, control) compare with "
+                    "the average batter on the same shots")
+        st.dataframe(sq, width="stretch", column_config={
+            "Intent (SR)": st.column_config.NumberColumn(format="%.1f", help="Strike rate an average batter scores on the shots he chose"),
+            "Efficacy": st.column_config.NumberColumn(format="%.2f×", help="His runs ÷ the average batter's on the same shots (1.00 = average)"),
+            "Control index": st.column_config.NumberColumn(format="%.2f×", help="His control ÷ the average batter's on the same shots (CA data only)"),
+            "Balls": st.column_config.NumberColumn(format="%d")})
+        st.caption("Baseline: every batter under the current filters, by shot and phase. Efficacy above 1.00 means he "
+                   "scores faster than an average batter playing the same shots.")
+
+# ---------------------------------------------------------------- deliveries, risk and dismissals
 with tab_sh:
     sh = me.dropna(subset=["shot"])
-    st.caption(f"{len(sh):,} of {len(me):,} balls in view name the shot.")
     if len(sh):
         t = zone_table(sh, "shot")
-        air = sh.groupby("shot", observed=True).aerial.mean()
-        if sh.aerial.notna().mean() >= 0.5:  # only when recorded for most balls in view (CA data)
-            t.insert(0, "In the air %", 100 * air)
-        st.markdown("**By shot**")
-        st.dataframe(t, width="stretch", column_config=NUM)
         pts = t.reset_index().dropna(subset=["Balls/dis"])
         pts = pts[pts.Balls >= 10]
         if len(pts):
+            st.markdown("**Risk against reward by shot**")
             st.altair_chart(alt.Chart(pts).mark_circle(opacity=.8, color=BLUE).encode(
-                x=alt.X("SR:Q", title="Strike rate", scale=alt.Scale(padding=40)), y=alt.Y("Balls/dis:Q", title="Balls per dismissal (higher = safer)", scale=alt.Scale(padding=16)),
+                x=alt.X("SR:Q", title="Strike rate", scale=alt.Scale(padding=40)),
+                y=alt.Y("Balls/dis:Q", title="Balls per dismissal (higher = safer)", scale=alt.Scale(padding=16)),
                 size=alt.Size("Balls:Q", legend=None),
                 tooltip=["Shot", "Balls", alt.Tooltip("SR:Q", format=".0f"), alt.Tooltip("Balls/dis:Q", format=".0f"),
                          alt.Tooltip("RAA/ball:Q", format="+.3f")])
                             + alt.Chart(pts).mark_text(dy=-12, color="#c3c2b7", fontSize=11).encode(
                                 x="SR:Q", y="Balls/dis:Q", text="Shot:N"), width="stretch")
-            st.caption("Risk against reward: right is faster scoring, up is safer. Shots with 10+ balls and at least one dismissal.")
+            st.caption("Right is faster scoring, up is safer. Shots with 10+ balls and at least one dismissal.")
     a, b = st.columns(2)
     with a:
         st.markdown("**Against each delivery type**")
         v = me.dropna(subset=["variation"])
         if len(v):
             st.dataframe(zone_table(v, "variation")[["SR", "Balls/dis", "RAA/ball", "Balls"]], width="stretch", column_config=NUM)
+        ft = me.dropna(subset=["foot"]).groupby("foot", observed=True).agg(
+            Balls=("bat_runs", "size"), runs=("bat_runs", "sum"), ctrl=("ctrl", "mean"))
+        if len(ft):
+            ft["SR"], ft["Control %"] = 100 * ft.runs / ft.Balls, 100 * ft.ctrl
+            st.markdown("**By footwork**")
+            st.dataframe(ft[["SR"] + (["Control %"] if ft.ctrl.notna().any() else []) + ["Balls"]].rename_axis("Footwork"),
+                         width="stretch", column_config=NUM)
     with b:
         st.markdown("**How he gets out**")
         dis = me[me.out == 1].dismissal.value_counts().rename_axis("How").reset_index(name="Dismissals")
@@ -224,28 +300,9 @@ with tab_sh:
                 y=alt.Y("How:N", sort="-x", title=None), x="Dismissals:Q", tooltip=["How", "Dismissals"]), width="stretch")
         st.caption(f"{int(me.out.sum() - dis.Dismissals.sum())} dismissals without a recorded type.")
 
-# ---------------------------------------------------------------- shot areas
-with tab_s:
-    z = me.dropna(subset=["zone"])
-    st.caption(f"{len(z):,} of {len(me):,} balls in view name where the ball went.")
-    if len(z):
-        g = wheel(z, lhb)
-        st.caption("Seen from behind the batter, bowler's end at the top, "
-                   f"{'off side on the left (left-hander)' if lhb else 'off side on the right'}. "
-                   "Outs = dismissals caught or fielded in that sector.")
-        st.dataframe(g.set_index("zone")[["runs", "share", "balls", "outs"]].rename(columns={"share": "% of runs"}),
-                     width="stretch", column_config={"% of runs": st.column_config.NumberColumn(format="%.1f")})
-        ft = me.dropna(subset=["foot"]).groupby("foot", observed=True).agg(
-            balls=("bat_runs", "size"), runs=("bat_runs", "sum"), ctrl=("ctrl", "mean"))
-        if len(ft):
-            ft["SR"], ft["Control %"] = 100 * ft.runs / ft.balls, 100 * ft.ctrl
-            st.markdown("**By footwork**")
-            st.dataframe(ft[["SR"] + (["Control %"] if ft.ctrl.notna().any() else []) + ["balls"]],
-                         width="stretch", column_config=NUM)
-
 st.caption("Line, length, footwork, shot, delivery type and shot area are read from the ball-by-ball commentary "
            "(checked against Cricket Australia's own fields: 99% agreement), so coverage varies: IPL 2012 onward and "
            "the CA leagues are near complete, SMAT has almost none, IPL 2008–11 (Cricsheet) has none. Control %, "
-           "over/round the wicket and 'in the air' come only from Cricket Australia's records. Speed, swing angle, "
+           "over/round the wicket, 'in the air', the wagon wheel and the catch map come only from Cricket Australia's records. Speed, swing angle, "
            "bowling arm and exact pitch position are not in public commentary.")
 footer()

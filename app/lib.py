@@ -4,6 +4,7 @@ The app reads only the derived tables in outputs/ and app/data/, so it runs with
 The scoring in `recommend` follows tactics/order_optimizer_v2.py.
 """
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -231,22 +232,106 @@ def heatmap(cells, metric, fmt, mid, good_high=True, height=330, sequential=Fals
                     .properties(height=height), width="stretch")
 
 
-def wheel(z, left_handed, title=None):
-    """Runs by scoring sector, seen from behind the batter with the bowler at the top."""
+def _field(R=205, inner=True):
+    """Boundary (and 30-yard) circle plus the pitch, as Altair layers on a square -R..R canvas."""
+    import altair as alt
+    import numpy as np
+    t = np.linspace(0, 2 * np.pi, 181)
+    rings = [pd.DataFrame({"x": R * np.cos(t), "y": R * np.sin(t), "o": range(181), "ring": "boundary"})]
+    if inner:
+        rings.append(pd.DataFrame({"x": .55 * R * np.cos(t), "y": .55 * R * np.sin(t), "o": range(181), "ring": "inner"}))
+    ring = alt.Chart(pd.concat(rings)).mark_line(strokeWidth=1.2).encode(
+        x=alt.X("x:Q", scale=alt.Scale(domain=[-R - 8, R + 8]), axis=None),
+        y=alt.Y("y:Q", scale=alt.Scale(domain=[-R - 8, R + 8]), axis=None), order="o:Q", detail="ring:N",
+        color=alt.Color("ring:N", scale=alt.Scale(domain=["boundary", "inner"], range=[INK2, GRID]), legend=None))
+    pitch = alt.Chart(pd.DataFrame({"x": [-4], "x2": [4], "y": [-22], "y2": [22]})).mark_rect(color="#3a3a37").encode(
+        x="x:Q", x2="x2:Q", y="y:Q", y2="y2:Q")
+    return ring + pitch
+
+
+def _xy(df):
+    """CA shot angle/distance -> plot x, y with the bowler at the top and the keeper at the bottom.
+    CA measures counter-clockwise with the keeper at 90 degrees; this turns it round so a right-hander's
+    off side is on the right, as seen from behind the batter."""
+    import numpy as np
+    a = np.deg2rad(df.ang.astype(float))
+    m = df.mag.clip(upper=200).astype(float)
+    return df.assign(x=-np.cos(a) * m, y=-np.sin(a) * m, x0=0.0, y0=0.0)
+
+
+def wagon(z, title=None, size=360):
+    """Every scoring shot as a line from the batter: fours blue, sixes orange, the rest grey."""
+    import altair as alt
+    d = _xy(z[(z.bat_runs > 0) & z.ang.notna()])
+    d = d.assign(kind=d.bat_runs.map(lambda r: "Six" if r == 6 else "Four" if r == 4 else "1-3 runs"))
+    lines = alt.Chart(d.sort_values("bat_runs")).mark_rule(strokeWidth=1.1, opacity=.6).encode(
+        x="x0:Q", y="y0:Q", x2="x:Q", y2="y:Q",
+        color=alt.Color("kind:N", title=None, scale=alt.Scale(domain=["1-3 runs", "Four", "Six"], range=["#55544f", BLUE, ORANGE]), legend=None))
+    chart = alt.layer(_field(), lines).resolve_scale(color="independent")
+    st.altair_chart(chart.properties(width=size, height=size, title=title or ""), width="content")
+    st.markdown(f"<span style='color:{BLUE}'>━ four</span> &nbsp; <span style='color:{ORANGE}'>━ six</span> &nbsp; "
+                f"<span style='color:#8a8984'>━ 1–3 runs</span>", unsafe_allow_html=True)  # legend kept outside the plot
+    return len(d)
+
+
+def catch_map(z, title=None, size=360):
+    """Where catches were taken (caught dismissals with a recorded shot end point)."""
+    import altair as alt
+    d = _xy(z[(z.dismissal == "Caught") & z.ang.notna()])
+    dots = alt.Chart(d).mark_circle(size=70, color="#e66767", opacity=.9, stroke="#121211", strokeWidth=1).encode(
+        x="x:Q", y="y:Q", tooltip=[alt.Tooltip("mag:Q", title="distance", format=".0f")])
+    st.altair_chart(alt.layer(_field(), dots).resolve_scale(color="independent")
+                    .properties(width=size, height=size, title=title or ""), width="content")
+    return len(d)
+
+
+def wheel(z, left_handed, title=None, size=480):
+    """Shot zones: a radial bar per 45-degree sector, length = share of runs, labelled with share, strike rate and
+    balls. Seen from behind the batter with the bowler at the top (a right-hander's off side on the right)."""
     import altair as alt
     import numpy as np
     g = z.groupby("zone", observed=True).agg(balls=("bat_runs", "size"), runs=("bat_runs", "sum"),
                                              outs=("out", "sum")).reindex(SECTORS).fillna(0).reset_index()
     g["share"] = 100 * g.runs / max(g.runs.sum(), 1)
-    order = SECTORS if left_handed else SECTORS[::-1]  # a right-hander's off side is on the right
+    g["sr"] = 100 * g.runs / g.balls.replace(0, np.nan)
+    order = SECTORS if left_handed else SECTORS[::-1]
     g["theta0"] = (g.zone.map({s: i for i, s in enumerate(order)}) * 45 - 180) * np.pi / 180
     g["theta1"], g["mid"] = g.theta0 + np.pi / 4, g.theta0 + np.pi / 8
-    g["label"] = g.zone.astype(str) + " " + g.share.round(0).astype(int).astype(str) + "%"
-    base = alt.Chart(g).properties(width=340, height=340, title=title or "")
-    arcs = base.mark_arc(innerRadius=38, outerRadius=130, stroke="#121211", strokeWidth=2).encode(
-        theta=alt.Theta("theta0:Q", scale=None), theta2="theta1:Q",
-        color=alt.Color("share:Q", scale=alt.Scale(range=SEQ), legend=None),
-        tooltip=["zone", "runs", alt.Tooltip("share:Q", format=".1f", title="% of runs"), "balls", "outs"])
-    text = base.mark_text(radius=152, fontSize=11, color=INK2).encode(theta=alt.Theta("mid:Q", scale=None), text="label:N")
-    st.altair_chart(arcs + text, width="content")
+    g["r"] = 18 + 117 * np.sqrt(g.share.clip(lower=0) / max(g.share.max(), 1))  # area, not radius, tracks the share
+    g["label"] = g.share.round(1).astype(str) + "%"
+    g["label2"] = g.sr.round(0).fillna(0).astype(int).astype(str) + " SR · " + g.balls.astype(int).astype(str) + "b"
+    base = alt.Chart(g)
+    ring = alt.Chart(pd.DataFrame({"t0": [0], "t1": [2 * np.pi]})).mark_arc(
+        outerRadius=140, innerRadius=139, color=GRID).encode(theta=alt.Theta("t0:Q", scale=None), theta2="t1:Q")
+    arcs = base.mark_arc(innerRadius=0, stroke="#121211", strokeWidth=2, opacity=.95).encode(
+        theta=alt.Theta("theta0:Q", scale=None), theta2="theta1:Q", radius=alt.Radius("r:Q", scale=None),
+        color=alt.value("#2a5c96"),
+        tooltip=["zone", "runs", alt.Tooltip("share:Q", format=".1f", title="% of runs"),
+                 alt.Tooltip("sr:Q", format=".0f", title="strike rate"), "balls", "outs"])
+    t1 = base.mark_text(radius=168, fontSize=13, fontWeight="bold", color=INK, dy=-7).encode(
+        theta=alt.Theta("mid:Q", scale=None), text="label:N")
+    t2 = base.mark_text(radius=168, fontSize=10, color=INK2, dy=8).encode(theta=alt.Theta("mid:Q", scale=None), text="label2:N")
+    names = base.mark_text(radius=210, fontSize=10, color=MUTED, fontStyle="italic").encode(theta=alt.Theta("mid:Q", scale=None), text="zone:N")
+    st.altair_chart((ring + arcs + t1 + t2 + names).properties(width=size, height=size, title=title or ""),
+                    width="content")
     return g
+
+
+OUTCOMES = ["Out", "Dot", "1-3", "Four", "Six"]
+
+
+def outcome_bars(x, by, order):
+    """Share of balls ending in each outcome, per group (100% bars)."""
+    import altair as alt
+    o = np.where(x.out == 1, "Out", np.where(x.bat_runs == 0, "Dot", np.where(x.bat_runs == 4, "Four",
+                 np.where(x.bat_runs == 6, "Six", "1-3"))))
+    t = x.assign(outcome=o).groupby([by, "outcome"], observed=True).size().rename("n").reset_index()
+    t["pct"] = 100 * t.n / t.groupby(by, observed=True).n.transform("sum")
+    t["rank"] = t.outcome.map({k: i for i, k in enumerate(OUTCOMES)})
+    st.altair_chart(alt.Chart(t).mark_bar(stroke="#121211", strokeWidth=2).encode(
+        y=alt.Y(f"{by}:N", sort=order, title=None), x=alt.X("pct:Q", title="% of balls", stack="normalize",
+                                                            axis=alt.Axis(format="%")),
+        color=alt.Color("outcome:N", title=None, scale=alt.Scale(domain=OUTCOMES, range=["#e66767", "#4a4a47", "#86b6ef", BLUE, ORANGE]),
+                        legend=alt.Legend(orient="top")),
+        order="rank:Q", tooltip=[by, "outcome", alt.Tooltip("pct:Q", format=".1f"), "n"]).properties(height=34 * len(order) + 40),
+        width="stretch")

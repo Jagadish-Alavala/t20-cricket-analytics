@@ -35,7 +35,8 @@ SELECT b.match_id, b.innings, b.seq, b.year, b.league, b.venue, b.batting_team, 
        json_extract(c.raw, '$.battingConnectionId') AS ca_conn, json_extract(c.raw, '$.bowlingTypeId') AS ca_type, json_extract(c.raw, '$.battingHandId') AS ca_bat_hand,
        json_extract(c.raw, '$.battingShotTypeId') AS ca_shot, json_extract(c.raw, '$.bowlingDetailId') AS ca_detail,
        json_extract(c.raw, '$.bowlingFromId') AS ca_from, json_extract(c.raw, '$.dismissalTypeId') AS ca_dis,
-       json_extract(c.raw, '$.isAirControlled') AS ca_air, json_extract(c.raw, '$.isAirNotControlled') AS ca_airn
+       json_extract(c.raw, '$.isAirControlled') AS ca_air, json_extract(c.raw, '$.isAirNotControlled') AS ca_airn,
+       json_extract(c.raw, '$.shotAngle') AS ang, json_extract(c.raw, '$.shotMagnitude') AS mag
 FROM t20_ball_metrics b JOIN commentary c ON c.match_id = b.match_id AND c.innings = b.innings AND c.seq = b.seq
 """
 
@@ -265,7 +266,7 @@ def build(db):
     keep = ["match_id", "innings", "year", "league", "venue", "batting_team", "batter_key", "batter", "bat_hand",
             "bowler_key", "bowler", "kind", "style", "runs", "bat_runs", "wide", "legal", "out", "bowler_wkt", "dismissal",
             "balls_before", "ball_no", "entry_ball", "phase", "length", "line", "foot", "zone", "shot", "variation",
-            "side", "aerial", "ctrl", "raa", "waa", "impact", "wpa", "b_raa", "b_waa", "b_impact", "b_wpa"]
+            "side", "aerial", "ctrl", "ang", "mag", "raa", "waa", "impact", "wpa", "b_raa", "b_waa", "b_impact", "b_wpa"]
     d = d[keep].reset_index(drop=True)
     d = pd.concat([d, wides(con, d, seq)], ignore_index=True)
     # charged to the bowler: off the bat, wides, and the one-run no-ball penalty (byes and leg byes are not his)
@@ -273,7 +274,9 @@ def build(db):
     for c in ["match_id", "league", "venue", "batting_team", "batter_key", "batter", "bat_hand", "bowler_key", "bowler",
               "kind", "style", "phase", "length", "line", "foot", "zone", "shot", "variation", "side", "dismissal"]:
         d[c] = d[c].astype("category")
-    for c in ["raa", "waa", "impact", "wpa", "ctrl", "aerial", "b_raa", "b_waa", "b_impact", "b_wpa"]:
+    d["ang"] = pd.to_numeric(d.ang, errors="coerce").where(pd.to_numeric(d.mag, errors="coerce") > 0)
+    d["mag"] = pd.to_numeric(d.mag, errors="coerce").where(d.ang.notna())  # CA shot end point: angle (90 = keeper, 270 = bowler), distance
+    for c in ["ang", "mag", "raa", "waa", "impact", "wpa", "ctrl", "aerial", "b_raa", "b_waa", "b_impact", "b_wpa"]:
         d[c] = d[c].astype("float32")
     d = d.astype({"innings": "int8", "year": "int16", "runs": "int8", "bat_runs": "int8", "conceded": "int8", "wide": "int8", "legal": "int8",
                   "balls_before": "int16", "ball_no": "int16", "entry_ball": "int16"})
