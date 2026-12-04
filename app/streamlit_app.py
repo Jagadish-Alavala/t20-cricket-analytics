@@ -16,13 +16,10 @@ pages = {
         st.Page("views/player_value.py", title="Player value", icon=":material/leaderboard:"),
         st.Page("views/compare.py", title="Compare players", icon=":material/compare_arrows:"),
     ],
-    "Research": [
-        st.Page("views/impact_player.py", title="Impact Player rule", icon=":material/swap_horiz:"),
-        st.Page("views/methods.py", title="Methods and checks", icon=":material/science:"),
-    ],
 }
+# Research pages (views/impact_player.py, views/methods.py) are left out of the app; add them back here to show them.
 if (Path(__file__).parent / "data" / "balls.parquet").exists():  # per-ball data stays local, not in the repo
     pages["Explorers"] = [st.Page("views/batter_explorer.py", title="Batter explorer", icon=":material/person_search:"),
                           st.Page("views/bowler_explorer.py", title="Bowler explorer", icon=":material/radar:")]
-    pages = {k: pages[k] for k in ["", "Explorers", "Match day", "Squad and auction", "Research"]}
+    pages = {k: pages[k] for k in ["", "Explorers", "Match day", "Squad and auction"]}
 st.navigation(pages).run()
