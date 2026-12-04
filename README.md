@@ -26,14 +26,12 @@ The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no
 | 📋 Who bats next | Coach, captain | Set the over, the situation and the bowlers left; it ranks the batters to come and names who each should target |
 | 💰 Player value | Franchise | WPA, RAA, WAA and Impact for every player-season in 11 leagues, with filters and an efficiency-against-volume chart |
 | ⚖️ Compare players | Franchise, auction | Career totals and season-by-season value for up to five players |
-| 🔄 Impact Player rule | Franchise, analyst | The rule study: totals by league, role changes with 95% ranges, and the full story |
-| 🔬 Methods and checks | Analyst | Model tests, comparison with the reference tables, honesty notes |
 
 ## Start here (no code needed)
 
 | You are… | Open |
 |---|---|
-| Anyone | [The live app](https://t20-cricket-analytics.streamlit.app/): batter plans, bowler use, who bats next, player value across 11 leagues, the Impact Player study |
+| Anyone | [The live app](https://t20-cricket-analytics.streamlit.app/): batter plans, bowler use, who bats next, player value and comparison across 11 leagues |
 | A coach planning for a batter | [Field-setting tool](https://jagadish-alavala.github.io/t20-cricket-analytics/outputs/field_setting_tool.html): weak zones, scoring map and a bowl-here, field-there plan for 77 batters |
 | A franchise analyst or GM | [What the Impact Player rule changed](https://jagadish-alavala.github.io/t20-cricket-analytics/stories/impact_player.html): IPL against control leagues, 2019–2026 |
 | A scout | `scouting_app/`: Streamlit leaderboards, player inspector and a line-and-length matrix |

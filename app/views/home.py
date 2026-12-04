@@ -8,7 +8,7 @@ header("T20 Cricket Analytics",
        eyebrow="Jagadish Alavala · cricket analytics")
 
 local = (Path(__file__).parents[1] / "data" / "balls.parquet").exists()
-c1, c2, c3 = st.columns(3)
+c1, c2 = st.columns(2)
 with c1:
     with st.container(border=True, height="stretch"):
         st.markdown("#### :material/sports_cricket: Coach")
@@ -25,12 +25,6 @@ with c2:
         st.caption("Who actually adds runs and wins once the match situation is accounted for, season by season?")
         st.page_link("views/player_value.py", label="Player value", icon=":material/leaderboard:")
         st.page_link("views/compare.py", label="Compare players", icon=":material/compare_arrows:")
-with c3:
-    with st.container(border=True, height="stretch"):
-        st.markdown("#### :material/science: Analyst")
-        st.caption("What did the Impact Player rule change? How were the models built, and how were they checked?")
-        st.page_link("views/impact_player.py", label="Impact Player rule", icon=":material/swap_horiz:")
-        st.page_link("views/methods.py", label="Methods and checks", icon=":material/science:")
 
 st.write("")
 bat = data("batting_seasons.csv")
