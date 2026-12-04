@@ -280,7 +280,9 @@ def build(db):
         d[c] = d[c].astype("float32")
     d = d.astype({"innings": "int8", "year": "int16", "runs": "int8", "bat_runs": "int8", "conceded": "int8", "wide": "int8", "legal": "int8",
                   "balls_before": "int16", "ball_no": "int16", "entry_ball": "int16"})
-    d.to_parquet(OUT, index=False)
+    tmp = OUT.with_suffix(".tmp")
+    d.to_parquet(tmp, index=False)
+    os.replace(tmp, OUT)  # swap in whole, so the running app never reads a half-written file
     print(f"wrote {OUT} ({len(d):,} balls, {OUT.stat().st_size / 1e6:.0f} MB)")
     print("tag coverage by league:")
     print(d.groupby("league", observed=True)[["length", "line", "zone", "shot", "variation", "side", "aerial", "ctrl", "style"]]
