@@ -20,3 +20,5 @@ ca_commentary.py
 cricsheet_ipl.py
 daily.sh
 app/data/balls.parquet
+*.tmp
+update_data.log

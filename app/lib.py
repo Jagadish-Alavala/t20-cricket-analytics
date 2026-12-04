@@ -62,9 +62,14 @@ def out(name):
     return pd.read_csv(OUT / name)
 
 
-@st.cache_data
-def data(name, **kw):
-    return pd.read_csv(DATA / name, **kw)
+@st.cache_data(max_entries=40)
+def _csv(path, mtime):  # mtime is part of the cache key: a refreshed file is read again, no restart needed
+    return pd.read_csv(path)
+
+
+def data(name):
+    p = DATA / name
+    return _csv(p, p.stat().st_mtime)
 
 
 @st.cache_data
@@ -163,11 +168,15 @@ def footer():
                "Data: BCCI, Cricket Australia, Cricsheet (ODC-BY), Wikidata (CC0). Built by Jagadish Alavala.")
 
 
-@st.cache_data(show_spinner="Loading ball-by-ball data…")
+@st.cache_data(show_spinner="Loading ball-by-ball data…", max_entries=1)
+def _parquet(path, mtime):  # one entry: the newest file replaces the old one in memory
+    return pd.read_parquet(path)
+
+
 def balls():
-    """Per-ball batting table from metrics/ball_tags.py, or None when it hasn't been built."""
+    """Per-ball table from metrics/ball_tags.py (re-read when update_data.sh refreshes it), or None if not built."""
     p = DATA / "balls.parquet"
-    return pd.read_parquet(p) if p.exists() else None
+    return _parquet(p, p.stat().st_mtime) if p.exists() else None
 
 
 def tiles(items, min_w=120, cols=None):

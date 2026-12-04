@@ -137,6 +137,21 @@ python metrics/t20_report.py --seasons --league IPL --min-balls 100
 python metrics/impact_player.py
 ```
 
+## Keeping the data up to date
+
+`update_data.sh` rebuilds the app's data from the local database: the player-season tables
+(`metrics/export_seasons.py`) and the per-ball explorer table (`metrics/ball_tags.py`). It takes about a
+minute. Run it after the database refresh and `t20_metrics.py`:
+
+```bash
+CRICKET_DB=/path/to/cricket.db ./update_data.sh
+```
+
+The running app picks up the new files by itself, because its cache is keyed to each file's modification
+time, so it doesn't need a restart. Files are written to a temporary name and swapped in, so the app never
+reads a half-written file. The Impact Player study's tables are a dated study (November 2026) and are not
+refreshed.
+
 ## Credits
 
 - **Metric definitions:** Himanish Ganjoo, *[T20 Metrics: A Primer](https://hganjoo.github.io/t20basics/)*.
