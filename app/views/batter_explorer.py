@@ -2,7 +2,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from lib import (balls, footer, tiles, rank_tiles, heatmap, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
+from lib import (balls, footer, tiles, rank_tiles, pitch_map, LEN_M, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
                  EXPLORER_PHASES as PHASE_LBL)
 
 DEF = {
@@ -180,8 +180,24 @@ with tab_ll:
         g["Strike rate"], g["Control %"], g["RAA per ball"] = 100 * g.runs / g.balls, 100 * g.ctrl, g.raa
         mid = {"Strike rate": float(100 * tagged.bat_runs.mean()), "RAA per ball": 0.0,
                "Control %": float(100 * tagged.ctrl.mean()) if has_ctrl else 0.0}[metric]
-        heatmap(g.drop(columns=["ctrl", "raa"]), metric, ".2f" if metric == "RAA per ball" else ".0f", mid)
-        st.caption("Red = good for the batter, blue = good for the bowler. Cells with fewer than 5 balls are hidden.")
+        a, b = st.columns([1.25, 1])
+        with a:
+            st.markdown("**Pitch map**: where the ball pitched, seen from the bowler's end")
+            pitch_map(g.drop(columns=["ctrl", "raa"]), metric, ".2f" if metric == "RAA per ball" else ".0f", mid, left_handed=lhb)
+            st.caption("Red = good for the batter, blue = good for the bowler, grey = his average. Bands sit at the usual "
+                       "lengths and lines; commentary has no exact pitch position. Cells with fewer than 5 balls are hidden.")
+        with b:
+            st.markdown("**By length**")
+            lt = me.dropna(subset=["length"]).groupby("length", observed=True).agg(
+                n=("bat_runs", "size"), runs=("bat_runs", "sum"), raa=("raa", "mean"), outs=("out", "sum"))
+            items = []
+            for l in LENGTHS:
+                if l in lt.index and lt.loc[l, "n"] > 0:
+                    r = lt.loc[l]
+                    where = "doesn't pitch" if l == "Full toss" else ("10 m+" if l == "Short" else f"{LEN_M[l][0]}–{LEN_M[l][1]} m")
+                    items.append((f"{l} · {where}", f"{100 * r.runs / r.n:.0f} SR",
+                                  f"{int(r.n):,} balls · {int(r.outs)} out · RAA {r.raa:+.2f}/ball", None, None))
+            tiles(items, cols=1)
     if me.length.notna().any():
         st.markdown("**What happens by length**: share of balls ending in a dismissal, a dot, 1–3 runs, a four or a six")
         outcome_bars(me.dropna(subset=["length"]), "length", [l for l in LENGTHS if l in set(me.length.dropna())])

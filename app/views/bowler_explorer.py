@@ -2,7 +2,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from lib import (balls, footer, tiles, rank_tiles, heatmap, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
+from lib import (balls, footer, tiles, rank_tiles, pitch_map, LEN_M, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
                  EXPLORER_PHASES as PHASE_LBL)
 
 DEF = {
@@ -172,14 +172,36 @@ with tab_ll:
         if metric != "% of his balls":
             g = g[g.balls >= 5]
         cells = g.drop(columns=["runs", "legal", "raa"])
-        if metric == "% of his balls":
-            heatmap(cells, metric, ".1f", None, sequential=True)
-            st.caption("Where he lands it: darker means more of his deliveries.")
-        else:
-            mid = {"Economy": float(6 * tagged.conceded.sum() / max(tagged.legal.sum(), 1)), "Wicket %": float(
-                100 * tagged.bowler_wkt.sum() / max(tagged.legal.sum(), 1)), "RAA saved per ball": 0.0}[metric]
-            heatmap(cells, metric, ".2f" if metric != "Wicket %" else ".1f", mid, good_high=(metric == "Economy"))
-            st.caption("Blue = good for the bowler, red = good for the batter. Cells with fewer than 5 balls are hidden.")
+        left = bool(hand) and list(hand) == ["Left"]
+        a, b = st.columns([1.25, 1])
+        with a:
+            st.markdown(f"**Pitch map**: where he lands it, seen from his end ({'left' if left else 'right'}-hander's view)")
+            if metric == "% of his balls":
+                pitch_map(cells, metric, ".1f", None, sequential=True, left_handed=left)
+                st.caption("Darker means fewer of his deliveries, brighter means more.")
+            else:
+                mid = {"Economy": float(6 * tagged.conceded.sum() / max(tagged.legal.sum(), 1)), "Wicket %": float(
+                    100 * tagged.bowler_wkt.sum() / max(tagged.legal.sum(), 1)), "RAA saved per ball": 0.0}[metric]
+                pitch_map(cells, metric, ".2f" if metric != "Wicket %" else ".1f", mid, good_high=(metric == "Economy"),
+                          left_handed=left)
+                st.caption("Blue = good for the bowler, red = good for the batter, grey = his average. Cells with fewer "
+                           "than 5 balls are hidden.")
+            st.caption("Bands sit at the usual lengths and lines; commentary has no exact pitch position. Lines are "
+                       "relative to the batter, so 'outside off' is always the batter's off side.")
+        with b:
+            st.markdown("**By length**")
+            lt = me.dropna(subset=["length"]).groupby("length", observed=True).agg(
+                n=("conceded", "size"), runs=("conceded", "sum"), legal=("legal", "sum"), wk=("bowler_wkt", "sum"))
+            tot = lt.n.sum()
+            items = []
+            for l in LENGTHS:
+                if l in lt.index and lt.loc[l, "n"] > 0:
+                    r = lt.loc[l]
+                    where = "doesn't pitch" if l == "Full toss" else ("10 m+" if l == "Short" else f"{LEN_M[l][0]}–{LEN_M[l][1]} m")
+                    econ = 6 * r.runs / r.legal if r.legal else float("nan")
+                    items.append((f"{l} · {where}", f"{100 * r.n / tot:.1f}%",
+                                  f"economy {econ:.2f} · {int(r.wk)} wkts · {int(r.n):,} balls", None, None))
+            tiles(items, cols=1)
     nwb = me[me.wide == 0].dropna(subset=["length"])
     if len(nwb):
         st.markdown("**What happens by length**: share of balls ending in a wicket, a dot, 1–3 runs, a four or a six")
