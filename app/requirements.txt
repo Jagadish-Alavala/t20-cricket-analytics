@@ -1,0 +1,5 @@
+# The live app needs only these; the analysis scripts use the root requirements.txt.
+streamlit>=1.67
+pandas
+numpy
+altair
