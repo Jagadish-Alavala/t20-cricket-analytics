@@ -117,7 +117,7 @@ NUM = {c: st.column_config.NumberColumn(format="%.1f") for c in ["% of balls", "
 NUM["Economy"] = st.column_config.NumberColumn(format="%.2f")
 NUM["RAA saved/ball"] = st.column_config.NumberColumn(format="%+.3f")
 
-tab_p, tab_ll, tab_v, tab_w = st.tabs(["Profile", "Lines and lengths", "Variations", "Wickets and runs"])
+tab_p, tab_ll, tab_s, tab_v = st.tabs(["Profile", "Lines and lengths", "Shot areas", "Variations and wickets"])
 
 # ---------------------------------------------------------------- profile (league and year filters only)
 with tab_p:
@@ -148,6 +148,13 @@ with tab_p:
             x=alt.X("over:O", title="Over"), y=alt.Y("econ:Q", title="Economy", scale=alt.Scale(zero=False)),
             tooltip=["over", alt.Tooltip("econ:Q", format=".2f"), "legal"]), width="stretch")
 
+    bo = p.assign(ball=p.balls_before % 6 + 1).groupby("ball").agg(
+        runs=("conceded", "sum"), legal=("legal", "sum"), wk=("bowler_wkt", "sum"),
+        dots=("conceded", lambda r: int((r == 0).sum())))
+    if len(bo):
+        st.markdown("**Ball of the over**: does he start or finish overs better?")
+        tiles([(f"Ball {int(b)}", f"{6 * r.runs / max(r.legal, 1):.2f}", f"econ · {int(r.wk)} wkts · {100 * r.dots / max(r.legal, 1):.0f}% dots",
+                None, None) for b, r in bo.iterrows()], min_w=120, cols=6)
     st.markdown("**By phase**")
     ph = bowl_table(p, "phase", list(PHASE_LBL))
     ph.index = ph.index.map(PHASE_LBL).rename("Phase")
@@ -211,7 +218,92 @@ with tab_ll:
     st.markdown("**By line**")
     st.dataframe(bowl_table(me, "line", LINES), width="stretch", column_config=NUM)
 
-# ---------------------------------------------------------------- variations and the shots they draw
+# ---------------------------------------------------------------- shot areas, from the bowler's side
+def delivery_quality(field_balls, x):
+    """Plan: the economy an average bowler concedes on his mix of length, line and phase (what he chose to bowl).
+    Execution: that expected cost divided by what he actually conceded (above 1.00 = cheaper than average on the
+    same deliveries). False-shot index: his false-shot rate over the average on the same deliveries (CA data).
+    Baseline: every bowler under the current filters. Wides left out (they have no length or line)."""
+    base = field_balls[field_balls.wide == 0].dropna(subset=["length", "line"])
+    ref = base.groupby(["length", "line", "phase"], observed=True).agg(e_runs=("conceded", "mean"), e_ctrl=("ctrl", "mean"))
+    m = x[x.wide == 0].dropna(subset=["length", "line"]).join(ref, on=["length", "line", "phase"])
+    rows = []
+    for name, g in list(m.groupby("phase", observed=True)) + [("All", m)]:
+        if len(g) < 12:
+            continue
+        c = g.dropna(subset=["ctrl", "e_ctrl"])
+        rows.append({"Phase": PHASE_LBL.get(name, name), "Plan (economy)": 6 * g.e_runs.mean(),
+                     "Actual economy": 6 * g.conceded.mean(),
+                     "Execution": g.e_runs.sum() / g.conceded.sum() if g.conceded.sum() else np.nan,
+                     "False-shot index": (1 - c.ctrl.mean()) / (1 - c.e_ctrl.mean())
+                     if len(c) >= 0.5 * len(g) and c.e_ctrl.mean() < 1 else np.nan,
+                     "Balls": len(g)})
+    t = pd.DataFrame(rows)
+    order = [PHASE_LBL[k] for k in PHASE_LBL] + ["All"]
+    return t.set_index("Phase").reindex([o for o in order if o in set(t.Phase)]).dropna(axis=1, how="all") if len(t) else t
+
+
+with tab_s:
+    c1, c2 = st.columns([1, 1.4])
+    h = c1.radio("Against", ["Right", "Left"], horizontal=True, format_func=lambda x: f"{x}-handers", key="bs_hand")
+    hv_all = me[(me.wide == 0) & (me.bat_hand == h)]
+    shots = sorted(hv_all.shot.dropna().unique())
+    pick = c2.selectbox("Shot type", ["All shots"] + shots, key="bs_shot")
+    hv = hv_all if pick == "All shots" else hv_all[hv_all.shot == pick]
+    has_xy = len(hv) and hv.ang.notna().mean() >= 0.5
+    st.caption(f"{len(hv):,} balls to {h.lower()}-handers shown. " + (
+        "Wagon wheel and catch map use Cricket Australia's recorded shot end points." if has_xy else
+        "This view is mostly BCCI commentary, which names the fielding position but has no shot coordinates, so the "
+        "wagon wheel and catch map need CA-recorded matches (BBL, T20 Blast, CPL, most non-India T20Is)."))
+    if has_xy:
+        a, b = st.columns(2)
+        with a:
+            st.markdown("**Wagon wheel**: every scoring shot off his bowling")
+            n = wagon(hv)
+            st.caption(f"{n:,} scoring shots. Bowler at the top; off side on the {'left' if h == 'Left' else 'right'}.")
+        with b:
+            st.markdown("**Catch map**: where his catches were taken")
+            n = catch_map(hv)
+            st.caption(f"{n} catches with a recorded position.")
+    z = hv.dropna(subset=["zone"])
+    if len(z) >= 20:
+        a, b = st.columns([1.15, 1])
+        with a:
+            st.markdown("**Shot zones**: where batters score off him, by 45° sector")
+            wheel(z, h == "Left")
+            st.caption(f"Seen from behind the batter, bowler at the top, off side on the {'left' if h == 'Left' else 'right'}. "
+                       "Wedge area is proportional to the share of runs.")
+        with b:
+            st.markdown("**Shots played against him**")
+            sh = hv_all.dropna(subset=["shot"])
+            g = sh.groupby("shot", observed=True).agg(Balls=("bat_runs", "size"), Runs=("bat_runs", "sum"),
+                                                      Wkts=("bowler_wkt", "sum"), ctrl=("ctrl", "mean"), air=("aerial", "mean"))
+            g = g[g.Balls > 0].sort_values("Balls", ascending=False).rename_axis("Shot")
+            g["% of balls"], g["SR"] = 100 * g.Balls / g.Balls.sum(), 100 * g.Runs / g.Balls
+            g["Balls/wkt"] = g.Balls / g.Wkts.replace(0, np.nan)
+            g["False shot %"], g["In the air %"] = 100 * (1 - g.ctrl), 100 * g.air
+            cols = ["% of balls", "SR", "Balls/wkt"] + (["False shot %"] if sh.ctrl.notna().mean() >= 0.5 else []) + \
+                   (["In the air %"] if sh.aerial.notna().mean() >= 0.5 else []) + ["Balls"]
+            st.dataframe(g[cols], width="stretch", height=380, column_config={
+                c: st.column_config.NumberColumn(format="%.1f") for c in cols if c != "Balls"})
+    else:
+        st.caption(f"Not enough balls against {h.lower()}-handers with a recorded shot area.")
+    dq = delivery_quality(f, me)
+    if len(dq):
+        st.markdown("**Delivery quality**: what he chose to bowl (plan) and how well it went (execution), against the "
+                    "average bowler on the same length, line and phase")
+        N = st.column_config.NumberColumn
+        st.dataframe(dq, width="stretch", column_config={
+            "Plan (economy)": N(format="%.2f", help="Economy an average bowler concedes on his mix of length, line and phase"),
+            "Actual economy": N(format="%.2f"),
+            "Execution": N(format="%.2f×", help="Average bowler's runs on the same deliveries ÷ his (above 1.00 = cheaper)"),
+            "False-shot index": N(format="%.2f×", help="His false-shot rate ÷ the average on the same deliveries (CA data only)"),
+            "Balls": N(format="%d")})
+        st.caption("Baseline: every bowler under the current filters. A low plan economy means he bowls the lengths "
+                   "and lines that are hard to score from; execution above 1.00 means he concedes less than an "
+                   "average bowler would with the same deliveries. Wides are left out.")
+
+# ---------------------------------------------------------------- variations and wickets
 with tab_v:
     v = me.dropna(subset=["variation"])
     st.caption(f"{len(v):,} of {len(me):,} balls in view name the delivery type.")
@@ -220,27 +312,16 @@ with tab_v:
         st.markdown("**His deliveries**")
         st.dataframe(t, width="stretch", column_config=NUM)
         pts = t.reset_index()
-        st.altair_chart(alt.Chart(pts[pts.Balls >= 12]).mark_circle(opacity=.85, color=BLUE).encode(
-            x=alt.X("% of balls:Q", title="% of his balls", scale=alt.Scale(padding=30)), y=alt.Y("Economy:Q", scale=alt.Scale(zero=False, padding=16)),
-            size=alt.Size("Wkts:Q", legend=None),
-            tooltip=["Variation", alt.Tooltip("% of balls:Q", format=".1f"), alt.Tooltip("Economy:Q", format=".2f"),
-                     "Wkts", alt.Tooltip("RAA saved/ball:Q", format="+.3f")])
-                        + alt.Chart(pts[pts.Balls >= 12]).mark_text(dy=-12, color="#c3c2b7", fontSize=11).encode(
-                            x="% of balls:Q", y="Economy:Q", text="Variation:N"), width="stretch")
-        st.caption("How often he uses each delivery against what it costs. Bigger circle = more wickets.")
-    sh = me[(me.wide == 0)].dropna(subset=["shot"])
-    if len(sh):
-        st.markdown("**Shots batters play against him**")
-        g = sh.groupby("shot", observed=True).agg(Balls=("bat_runs", "size"), Runs=("bat_runs", "sum"), Outs=("out", "sum"))
-        g = g[g.Balls > 0].sort_values("Balls", ascending=False)
-        g["% of balls"], g["SR"] = 100 * g.Balls / g.Balls.sum(), 100 * g.Runs / g.Balls
-        st.dataframe(g[["% of balls", "SR", "Outs", "Balls"]], width="stretch",
-                     column_config={"% of balls": st.column_config.NumberColumn(format="%.1f"),
-                                    "SR": st.column_config.NumberColumn(format="%.1f")})
-
-# ---------------------------------------------------------------- wickets and where the runs go
-with tab_w:
-    a, b = st.columns([1, 1])
+        if (pts.Balls >= 12).any():
+            st.altair_chart(alt.Chart(pts[pts.Balls >= 12]).mark_circle(opacity=.85, color=BLUE).encode(
+                x=alt.X("% of balls:Q", title="% of his balls", scale=alt.Scale(padding=30)),
+                y=alt.Y("Economy:Q", scale=alt.Scale(zero=False, padding=16)), size=alt.Size("Wkts:Q", legend=None),
+                tooltip=["Variation", alt.Tooltip("% of balls:Q", format=".1f"), alt.Tooltip("Economy:Q", format=".2f"),
+                         "Wkts", alt.Tooltip("RAA saved/ball:Q", format="+.3f")])
+                            + alt.Chart(pts[pts.Balls >= 12]).mark_text(dy=-12, color="#c3c2b7", fontSize=11).encode(
+                                x="% of balls:Q", y="Economy:Q", text="Variation:N"), width="stretch")
+            st.caption("How often he uses each delivery against what it costs. Bigger circle = more wickets.")
+    a, b = st.columns(2)
     with a:
         st.markdown("**How he takes wickets**")
         dis = me[me.bowler_wkt == 1].dismissal.value_counts().rename_axis("How").reset_index(name="Wickets")
@@ -254,28 +335,9 @@ with tab_w:
         wl = me[me.bowler_wkt == 1].length.value_counts().reindex(LENGTHS).fillna(0).rename_axis("Length").reset_index(name="Wickets")
         st.altair_chart(alt.Chart(wl).mark_bar(color=BLUE, cornerRadiusEnd=4).encode(
             y=alt.Y("Length:N", sort=LENGTHS, title=None), x="Wickets:Q", tooltip=["Length", "Wickets"]), width="stretch")
-    st.markdown("**Where batters score off him**")
-    z = me[(me.wide == 0)].dropna(subset=["zone"])
-    h = st.radio("Against", ["Right", "Left"], horizontal=True, format_func=lambda x: f"{x}-handers")
-    zz = z[z.bat_hand == h]
-    hv = me[(me.wide == 0) & (me.bat_hand == h)]
-    if hv.ang.notna().mean() >= 0.5:  # CA-recorded shot end points
-        a, b = st.columns(2)
-        with a:
-            n = wagon(hv, title=f"Every scoring shot vs {h.lower()}-handers")
-            st.caption(f"{n:,} scoring shots off his bowling.")
-        with b:
-            n = catch_map(hv, title="Where his catches were taken")
-            st.caption(f"{n} catches with a recorded position.")
-    if len(zz) >= 20:
-        wheel(zz, h == "Left", title=f"Shot zones vs {h.lower()}-handers · {int(zz.bat_runs.sum())} runs off the bat")
-    else:
-        st.caption(f"Not enough balls against {h.lower()}-handers with a recorded shot area.")
-    st.caption("Seen from behind the batter, bowler's end at the top; the off side is on the right for a right-hander, "
-               "on the left for a left-hander.")
 
 st.caption("Economy, average and strike rate count legal balls; runs conceded include wides and no-balls but not byes or leg byes. RAA, WAA, "
            "Impact and WPA follow the season tables (wides left out). Line, length, delivery type, shot and shot area "
-           "are read from the commentary; false shots, over/round the wicket and 'in the air' come only from Cricket "
+           "are read from the commentary; false shots, over/round the wicket, 'in the air', the wagon wheel and the catch map come only from Cricket "
            "Australia's records. Speed, swing angle and exact pitch position are not in public commentary.")
 footer()
