@@ -6,6 +6,8 @@ Two datasets feed it:
 - **Tactics data:** about 459,000 deliveries with line, length, shot and control tags, IPL plus seven leagues, 2020–2024.
 - **Metrics data:** 5,123 men's T20 matches, 1.1 million deliveries, IPL 2008–2026, plus internationals, SMAT, T20 Blast, BBL, CPL and other leagues.
 
+**Live app: [t20-cricket-analytics.streamlit.app](https://t20-cricket-analytics.streamlit.app/)**. Player value and season tables refresh daily.
+
 ## The app
 
 ```bash
@@ -13,7 +15,7 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no raw data. You can also deploy it as is on Streamlit Community Cloud, with `app/streamlit_app.py` as the entry point.
+The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no raw data. It is deployed on Streamlit Community Cloud from `app/streamlit_app.py`, installing only `app/requirements.txt`. The Batter and Bowler explorers need the local per-ball file, so they appear only when the app runs locally.
 
 | Page | For | What it does |
 |---|---|---|
@@ -31,6 +33,7 @@ The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no
 
 | You are… | Open |
 |---|---|
+| Anyone | [The live app](https://t20-cricket-analytics.streamlit.app/): batter plans, bowler use, who bats next, player value across 11 leagues, the Impact Player study |
 | A coach planning for a batter | [Field-setting tool](https://jagadish-alavala.github.io/t20-cricket-analytics/outputs/field_setting_tool.html): weak zones, scoring map and a bowl-here, field-there plan for 77 batters |
 | A franchise analyst or GM | [What the Impact Player rule changed](https://jagadish-alavala.github.io/t20-cricket-analytics/stories/impact_player.html): IPL against control leagues, 2019–2026 |
 | A scout | `scouting_app/`: Streamlit leaderboards, player inspector and a line-and-length matrix |
