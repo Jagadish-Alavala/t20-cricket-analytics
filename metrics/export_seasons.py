@@ -21,6 +21,7 @@ def main(db):
                        "FROM t20_bowling WHERE balls >= 30 AND bowler <> ''", con)
     assert len(bat) > 1000 and len(bowl) > 1000, "season tables look empty: has t20_metrics.py run?"
     for df, name in ((bat, "batting_seasons.csv"), (bowl, "bowling_seasons.csv")):
+        df = df.sort_values(["league", "year", "player"], kind="stable")  # fixed order: daily diffs show only real changes
         df.to_csv(OUT / f"{name}.tmp", index=False)
         os.replace(OUT / f"{name}.tmp", OUT / name)  # swap in whole, so the running app never reads half a file
     print(f"seasons: {len(bat):,} batting, {len(bowl):,} bowling (latest season {bat.year.max()})")
