@@ -4,7 +4,7 @@ Reads the t20_batting and t20_bowling views that t20_metrics.py builds, keeping 
 
   CRICKET_DB=/path/to/cricket.db python metrics/export_seasons.py
 """
-import os, sqlite3
+import json, os, sqlite3
 from pathlib import Path
 import pandas as pd
 
@@ -24,7 +24,12 @@ def main(db):
         df = df.sort_values(["league", "year", "player"], kind="stable")  # fixed order: daily diffs show only real changes
         df.to_csv(OUT / f"{name}.tmp", index=False)
         os.replace(OUT / f"{name}.tmp", OUT / name)  # swap in whole, so the running app never reads half a file
-    print(f"seasons: {len(bat):,} batting, {len(bowl):,} bowling (latest season {bat.year.max()})")
+    m, n, last = con.execute("SELECT COUNT(DISTINCT match_id), COUNT(*), MAX(start_date) FROM t20_ball_metrics").fetchone()
+    summary = {"matches": m, "deliveries": n, "first_year": int(bat.year.min()), "last_year": int(bat.year.max()),
+               "latest_match": str(last)[:10]}
+    (OUT / "summary.json.tmp").write_text(json.dumps(summary, indent=1))
+    os.replace(OUT / "summary.json.tmp", OUT / "summary.json")
+    print(f"seasons: {len(bat):,} batting, {len(bowl):,} bowling; {m:,} matches up to {summary['latest_match']}")
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ with b:
 st.markdown("""
 ### How it is built
 - **Tactics data**: about 459,000 deliveries with line, length, shot and control tags, IPL plus seven leagues, 2020–2024. Matchups are measured against par for the same phase and zone, then shrunk toward zero for small samples.
-- **Metrics data**: 5,123 men's T20 matches and 1.1 million deliveries. It has par scores by league, season and ground (nested shrinkage), a Duckworth-Lewis Pro run curve, xgboost baselines for runs and wickets above average, and win probability P = rⁿ/(1+rⁿ) from the DL score ratio. Definitions are from Himanish Ganjoo's *T20 Metrics: A Primer*.
+- **Metrics data**: 5,200+ men's T20 matches (growing daily) and 1.1 million deliveries. It has par scores by league, season and ground (nested shrinkage), a Duckworth-Lewis Pro run curve, xgboost baselines for runs and wickets above average, and win probability P = rⁿ/(1+rⁿ) from the DL score ratio. Definitions are from Himanish Ganjoo's *T20 Metrics: A Primer*.
 - **Commentary tags** (Batter and Bowler explorers, local only): length, line, footwork, shot, delivery type, shot area and dismissal type are read from the commentary sentence. On Cricket Australia balls the text agrees with CA's own length and line fields 99% of the time. Control, over/round the wicket and "in the air" use CA's records only, and only matches where they are recorded on nearly every ball. Every explorer total reconciles with the season tables.
 - **Which metric to trust**: six impact metrics were tested on whether they predict winning and whether players repeat them. Runs above average against a simple baseline won both.
 

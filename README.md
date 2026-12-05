@@ -4,7 +4,7 @@ Analytics for coaching staff and franchise analysts, built from ball-by-ball dat
 
 Two datasets feed it:
 - **Tactics data:** about 459,000 deliveries with line, length, shot and control tags, IPL plus seven leagues, 2020–2024.
-- **Metrics data:** 5,123 men's T20 matches, 1.1 million deliveries, IPL 2008–2026, plus internationals, SMAT, T20 Blast, BBL, CPL and other leagues.
+- **Metrics data:** 5,200+ men's T20 matches (growing daily), 1.1 million deliveries, IPL 2008–2026, plus internationals, SMAT, T20 Blast, BBL, CPL and other leagues.
 
 **Live app: [t20-cricket-analytics.streamlit.app](https://t20-cricket-analytics.streamlit.app/)**. Player value and season tables refresh daily.
 

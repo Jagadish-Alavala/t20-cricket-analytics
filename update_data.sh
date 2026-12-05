@@ -12,8 +12,8 @@ echo "=== app data update $(date)"
 echo "app data up to date"
 
 # publish the refreshed season tables to GitHub (the per-ball file stays local); PUSH=0 skips this.
-# Only these two files are committed, so other work in progress in this folder is never swept in.
-SEASONS="app/data/batting_seasons.csv app/data/bowling_seasons.csv"
+# Only these data files are committed, so other work in progress in this folder is never swept in.
+SEASONS="app/data/batting_seasons.csv app/data/bowling_seasons.csv app/data/summary.json"
 if [ "${PUSH:-1}" = "1" ] && ! git diff --quiet -- $SEASONS; then
   export GIT_TERMINAL_PROMPT=0  # never wait for a password in the background job
   git commit -q -m "Daily data refresh: season tables, $(date +%F)" -- $SEASONS
