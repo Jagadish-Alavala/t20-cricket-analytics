@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import streamlit as st
 from lib import data, footer, header, tiles
@@ -29,8 +30,9 @@ with c2:
 st.write("")
 bat = data("batting_seasons.csv")
 st.markdown("<div class='app-eyebrow'>The data</div>", unsafe_allow_html=True)
-tiles([("Men's T20 matches", "5,123", "2008–2026", None, None),
-       ("Deliveries", "1.1 million", "ball by ball", None, None),
+sm = json.loads((Path(__file__).parents[1] / "data" / "summary.json").read_text())  # refreshed with the data
+tiles([("Men's T20 matches", f"{sm['matches']:,}", f"{sm['first_year']}–{sm['last_year']} · to {sm['latest_match']}", None, None),
+       ("Deliveries", f"{sm['deliveries'] / 1e6:.2f} million", "ball by ball", None, None),
        ("Leagues", f"{bat.league.nunique()}", "IPL, BBL, Blast, CPL, T20Is…", None, None),
        ("Player-seasons rated", f"{len(bat) + len(data('bowling_seasons.csv')):,}", "batting and bowling", None, None)],
       min_w=180)
