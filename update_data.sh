@@ -13,6 +13,8 @@ echo "app data up to date"
 
 # publish the refreshed season tables to GitHub (the per-ball file stays local); PUSH=0 skips this.
 # Only these data files are committed, so other work in progress in this folder is never swept in.
+# Pushes use a deploy key for this repo only (~/.ssh/t20_deploy, set in git config core.sshCommand), not the
+# macOS keychain, which a background job can't unlock. Revoke it on GitHub: repo Settings > Deploy keys.
 SEASONS="app/data/batting_seasons.csv app/data/bowling_seasons.csv app/data/summary.json"
 if [ "${PUSH:-1}" = "1" ] && ! git diff --quiet -- $SEASONS; then
   export GIT_TERMINAL_PROMPT=0  # never wait for a password in the background job
