@@ -11,7 +11,7 @@ echo "=== app data update $(date)"
 .venv/bin/python metrics/ball_tags.py | grep -E "wrote|check"
 echo "app data up to date"
 
-# publish the refreshed season tables to GitHub (the per-ball file stays local); PUSH=0 skips this.
+# publish the refreshed season tables to GitHub (and the per-ball file, as a release file); PUSH=0 skips this.
 # Only these data files are committed, so other work in progress in this folder is never swept in.
 # Pushes use a deploy key for this repo only (~/.ssh/t20_deploy, set in git config core.sshCommand), not the
 # macOS keychain, which a background job can't unlock. Revoke it on GitHub: repo Settings > Deploy keys.
@@ -23,4 +23,11 @@ if [ "${PUSH:-1}" = "1" ] && ! git diff --quiet -- $SEASONS; then
     && echo "season tables pushed to GitHub" || echo "push FAILED: committed locally, will go out with the next push"
 else
   echo "season tables unchanged or PUSH=0: nothing to push"
+fi
+
+# replace the per-ball file on the "data" release; the hosted Batter and Bowler explorers download it daily.
+# gh needs a token a background job can read: set GH_TOKEN (fine-grained, Contents: write on this repo only).
+if [ "${PUSH:-1}" = "1" ]; then
+  gh release upload data app/data/balls.parquet --clobber -R Jagadish-Alavala/t20-cricket-analytics 2>/dev/null \
+    && echo "per-ball file published" || echo "per-ball upload FAILED: the hosted explorers keep yesterday's data"
 fi

@@ -15,12 +15,12 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no raw data. It is deployed on Streamlit Community Cloud from `app/streamlit_app.py`, installing only `app/requirements.txt`. The Batter and Bowler explorers need the local per-ball file, so they appear only when the app runs locally.
+The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no raw data. It is deployed on Streamlit Community Cloud from `app/streamlit_app.py`, installing only `app/requirements.txt`. The Batter and Bowler explorers need the per-ball file: locally the app uses `app/data/balls.parquet`; the hosted app downloads the copy `update_data.sh` publishes as the `data` release file, and refetches it daily.
 
 | Page | For | What it does |
 |---|---|---|
-| 🔎 Batter explorer | Coach, analyst | Filter any batter by league, years, pace or spin, bowler type, length, line, innings, phase, entry over and venue. Shows the stat strip, RAA/WAA/Impact/WPA per ball with rankings against the same filters, a profile, a line × length heatmap and a wagon wheel. Local only: it appears when `app/data/balls.parquet` exists (build it with `metrics/ball_tags.py`), so the hosted app doesn't show it |
-| 🌀 Bowler explorer | Coach, analyst | The same for bowlers: filter by batter hand, delivery type, length, line, over/round, phase and venue. Shows overs, economy, wickets, dot and boundary %, RAA/WAA/Impact/WPA saved per ball with rankings, when he bowls, where he lands it, his variations, how he takes wickets and where batters score off him. Local only, like the batter explorer |
+| 🔎 Batter explorer | Coach, analyst | Filter any batter by league, years, pace or spin, bowler type, length, line, innings, phase, entry over and venue. Shows the stat strip, RAA/WAA/Impact/WPA per ball with rankings against the same filters, a profile, a line × length heatmap and a wagon wheel. Needs the per-ball file (built by `metrics/ball_tags.py`, published as the `data` release file for the hosted app) |
+| 🌀 Bowler explorer | Coach, analyst | The same for bowlers: filter by batter hand, delivery type, length, line, over/round, phase and venue. Shows overs, economy, wickets, dot and boundary %, RAA/WAA/Impact/WPA saved per ball with rankings, when he bowls, where he lands it, his variations, how he takes wickets and where batters score off him. Needs the per-ball file, like the batter explorer |
 | 🎯 Plan for a batter | Coach | Weak phases, lengths, lines and bowling styles, the plan in plain words, and the interactive field plan |
 | 🎳 Use a bowler | Coach | Phase usage and length mix, plus the batters to bowl him at and the ones to keep him away from |
 | 📋 Who bats next | Coach, captain | Set the over, the situation and the bowlers left; it ranks the batters to come and names who each should target |
@@ -154,7 +154,8 @@ reads a half-written file. The Impact Player study's tables are a dated study (N
 refreshed.
 
 After a refresh, the script commits and pushes the two season tables to GitHub (only those two files, so
-nothing else in the folder is swept in), which keeps the hosted app current. The per-ball file stays local.
+nothing else in the folder is swept in), which keeps the hosted app current. It also replaces the per-ball file on the `data` release, which the hosted
+explorers download.
 Set `PUSH=0` to skip publishing.
 
 ## Credits

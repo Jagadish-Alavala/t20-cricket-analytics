@@ -5,6 +5,7 @@ node_modules/
 _*.jpg
 .~lock*
 *.parquet
+*.tmp
 processed_data*
 evaluation_results/
 *.pkl

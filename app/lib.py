@@ -173,10 +173,32 @@ def _parquet(path, mtime):  # one entry: the newest file replaces the old one in
     return pd.read_parquet(path)
 
 
-def balls():
-    """Per-ball table from metrics/ball_tags.py (re-read when update_data.sh refreshes it), or None if not built."""
+BALLS_URL = "https://github.com/Jagadish-Alavala/t20-cricket-analytics/releases/download/data/balls.parquet"
+
+
+def balls_path():
+    """The per-ball file: the local build if there is one (your machine), else the copy update_data.sh publishes
+    as a GitHub release file (the live app), fetched when missing or a day old. None if neither is available."""
+    import shutil, time, urllib.request, uuid
     p = DATA / "balls.parquet"
-    return _parquet(p, p.stat().st_mtime) if p.exists() else None
+    if p.exists():
+        return p
+    r = DATA / "balls_release.parquet"
+    if not r.exists() or time.time() - r.stat().st_mtime > 86400:
+        tmp = r.with_name(f"{r.name}.{uuid.uuid4().hex}.tmp")
+        try:
+            with urllib.request.urlopen(BALLS_URL, timeout=60) as src, open(tmp, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            tmp.replace(r)  # atomic: a reader never sees a half-written file
+        except OSError:  # offline or no release yet: keep the old copy, or show no explorers
+            tmp.unlink(missing_ok=True)
+    return r if r.exists() else None
+
+
+def balls():
+    """Per-ball table from metrics/ball_tags.py (re-read when the file is refreshed), or None if not available."""
+    p = balls_path()
+    return _parquet(p, p.stat().st_mtime) if p else None
 
 
 def tiles(items, min_w=120, cols=None):
