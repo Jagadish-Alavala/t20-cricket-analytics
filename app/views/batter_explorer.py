@@ -248,7 +248,7 @@ with tab_s:
         with a:
             st.markdown("**Wagon wheel**: every scoring shot")
             n = wagon(sv)
-            st.caption(f"{n:,} scoring shots. Bowler at the top; off side on the {'left' if lhb else 'right'}.")
+            st.caption(f"{n:,} scoring shots. Seen from the bowler's end, keeper at the top; off side on the {'right' if lhb else 'left'}.")
         with b:
             st.markdown("**Catch map**: where he has been caught")
             n = catch_map(sv)
@@ -259,7 +259,7 @@ with tab_s:
         with a:
             st.markdown("**Shot zones**: share of runs by 45° sector, with strike rate and balls")
             g = wheel(z, lhb)
-            st.caption(f"Seen from behind the batter, bowler at the top, off side on the {'left' if lhb else 'right'}. "
+            st.caption(f"Seen from the bowler's end, keeper at the top, off side on the {'right' if lhb else 'left'}. "
                        "Wedge area is proportional to the share of runs.")
         with b:
             st.markdown("**By shot**: ranked by balls faced")

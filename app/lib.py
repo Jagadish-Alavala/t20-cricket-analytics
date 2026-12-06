@@ -202,6 +202,7 @@ def signed(v):
 LENGTHS = ["Full toss", "Yorker", "Full", "Good", "Back of length", "Short"]
 LINES = ["Wide off", "Outside off", "Stumps", "Leg", "Wide leg"]
 SECTORS = ["Third man", "Point", "Cover", "Long off", "Long on", "Mid wicket", "Square leg", "Fine leg"]
+OFF_SIDE = SECTORS[:4]
 VARIATIONS = ["Stock", "Swing/seam in", "Swing/seam away", "Reverse swing", "Slower ball", "Cutter", "Quicker ball",
               "Googly", "Arm ball", "Top spinner", "Slider/flipper", "Carrom ball", "Doosra"]
 EXPLORER_PHASES = {"PP": "Powerplay (1-6)", "Mid1": "Middle 1 (7-11)", "Mid2": "Middle 2 (12-16)", "Slog": "Slog (17-20)"}
@@ -293,13 +294,18 @@ def _field(R=205, inner=True):
 
 
 def _xy(df):
-    """CA shot angle/distance -> plot x, y with the bowler at the top and the keeper at the bottom.
-    CA measures counter-clockwise with the keeper at 90 degrees; this turns it round so a right-hander's
-    off side is on the right, as seen from behind the batter."""
+    """CA shot angle/distance -> plot x, y seen from the bowler's end: keeper at the top, bowler at the bottom.
+    CA measures counter-clockwise with the keeper at 90 degrees, so it plots as is, and a right-hander's
+    off side falls on the left (matches the pitch map and the field plan)."""
     import numpy as np
     a = np.deg2rad(df.ang.astype(float))
     m = df.mag.clip(upper=200).astype(float)
-    return df.assign(x=-np.cos(a) * m, y=-np.sin(a) * m, x0=0.0, y0=0.0)
+    x = np.cos(a) * m
+    # ponytail: the feed mirrors `ang` for some leagues and hands but not others; the zone label is reliable
+    # (shot types land where they should), so a shot plotted on the wrong side of its zone is mirrored back.
+    want = np.where(df.zone.isin(OFF_SIDE), -1, 1) * np.where(df.bat_hand == "Left", -1, 1)
+    x = np.where(df.zone.notna() & (np.sign(x) == -want), -x, x)
+    return df.assign(x=x, y=np.sin(a) * m, x0=0.0, y0=0.0)
 
 
 def wagon(z, title=None, size=360):
@@ -330,7 +336,7 @@ def catch_map(z, title=None, size=360):
 
 def wheel(z, left_handed, title=None, size=480):
     """Shot zones: a radial bar per 45-degree sector, length = share of runs, labelled with share, strike rate and
-    balls. Seen from behind the batter with the bowler at the top (a right-hander's off side on the right)."""
+    balls. Seen from the bowler's end: keeper at the top, a right-hander's off side on the left."""
     import altair as alt
     import numpy as np
     g = z.groupby("zone", observed=True).agg(balls=("bat_runs", "size"), runs=("bat_runs", "sum"),
@@ -338,7 +344,7 @@ def wheel(z, left_handed, title=None, size=480):
     g["share"] = 100 * g.runs / max(g.runs.sum(), 1)
     g["sr"] = 100 * g.runs / g.balls.replace(0, np.nan)
     order = SECTORS if left_handed else SECTORS[::-1]
-    g["theta0"] = (g.zone.map({s: i for i, s in enumerate(order)}) * 45 - 180) * np.pi / 180
+    g["theta0"] = g.zone.map({s: i for i, s in enumerate(order)}) * 45 * np.pi / 180  # fine leg/third man at the top
     g["theta1"], g["mid"] = g.theta0 + np.pi / 4, g.theta0 + np.pi / 8
     g["r"] = 18 + 117 * np.sqrt(g.share.clip(lower=0) / max(g.share.max(), 1))  # area, not radius, tracks the share
     g["label"] = g.share.round(1).astype(str) + "%"
