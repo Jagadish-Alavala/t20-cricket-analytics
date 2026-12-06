@@ -32,7 +32,7 @@ The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no
 | You are… | Open |
 |---|---|
 | Anyone | [The live app](https://t20-cricket-analytics.streamlit.app/): batter plans, bowler use, who bats next, player value and comparison across 11 leagues |
-| A coach planning for a batter | [Field-setting tool](https://jagadish-alavala.github.io/t20-cricket-analytics/outputs/field_setting_tool.html): weak zones, scoring map and a bowl-here, field-there plan for 77 batters |
+| A coach planning for a batter | [The live app](https://t20-cricket-analytics.streamlit.app/), Plan for a batter → Field plan: weak zones, scoring map and a bowl-here, field-there plan for 77 batters, seen from the bowler's end |
 | A franchise analyst or GM | [What the Impact Player rule changed](https://jagadish-alavala.github.io/t20-cricket-analytics/stories/impact_player.html): IPL against control leagues, 2019–2026 |
 | A scout | `scouting_app/`: Streamlit leaderboards, player inspector and a line-and-length matrix |
 

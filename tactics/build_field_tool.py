@@ -55,18 +55,18 @@ HTML=r"""<div id="fs" style="font-family:system-ui,Arial;max-width:560px;margin:
 <span><span style="color:#4ade80">&#9679;</span> saver / deep</span>
 <span><span style="color:#f87171">&#9679;</span> catcher (weak zone)</span></div>
 <div id="plan" style="margin-top:2px;font-size:13.5px;line-height:1.5"></div>
-<div style="margin-top:5px;color:#7c8aa0;font-size:11px">Sector shade &amp; outside % = where the batter scores. WK/B = keeper/bowler. IPL 2020-24, aggregate.</div></div>
+<div style="margin-top:5px;color:#7c8aa0;font-size:11px">Sector shade &amp; outside % = where the batter scores. Seen from the bowler's end: WK at the top, B = bowler at the bottom. IPL 2020-24, aggregate.</div></div>
 <script>
 const P=__DATA__, NAMES=__NAMES__;
 const ZA={1:-157.5,2:-112.5,3:-67.5,4:-22.5,5:22.5,6:67.5,7:112.5,8:157.5};
 const ZN={1:"fine leg",2:"square leg",3:"mid-wkt",4:"long-on",5:"long-off",6:"cover",7:"point",8:"third man"};
 const CX=260, CY=270, R=190;
-function P2(a,f){a=a*Math.PI/180;return [CX+Math.sin(a)*f*R, CY-Math.cos(a)*f*R];}
+function P2(a,f){a=(a+180)*Math.PI/180;return [CX+Math.sin(a)*f*R, CY-Math.cos(a)*f*R];}
 function draw(name){
  const p=P[name], mir=(p.hand==="LHB")?-1:1, w=p.wagon, mx=Math.max(...Object.values(w));
  let s=`<circle cx=${CX} cy=${CY} r=${R} fill="#0f1620" stroke="#fff" stroke-width=3 />`;
- for(let z=1;z<=8;z++){const a=ZA[z]*mir,a0=(a-22.5)*Math.PI/180,a1=(a+22.5)*Math.PI/180;
-   const x0=CX+Math.sin(a0)*R,y0=CY-Math.cos(a0)*R,x1=CX+Math.sin(a1)*R,y1=CY-Math.cos(a1)*R;
+ for(let z=1;z<=8;z++){const a=ZA[z]*mir;
+   const[x0,y0]=P2(a-22.5,1),[x1,y1]=P2(a+22.5,1);
    s+=`<path d="M${CX} ${CY} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="#f2b807" opacity=${(0.05+w[z]/mx*0.5).toFixed(2)} />`;}
  for(let k=0;k<8;k++){const t=k*45*Math.PI/180;s+=`<line x1=${CX} y1=${CY} x2=${(CX+Math.sin(t)*R).toFixed(1)} y2=${(CY-Math.cos(t)*R).toFixed(1)} stroke="#fff" stroke-width=1 opacity=.35 />`;}
  s+=`<circle cx=${CX} cy=${CY} r=${R*0.55} fill="none" stroke="#fff" stroke-width=1 stroke-dasharray="4 4" opacity=.32 />`;
@@ -76,15 +76,15 @@ function draw(name){
    s+=`<text x=${x.toFixed(0)} y=${(y+11).toFixed(0)} font-size=11 font-weight=700 fill="#ffd23f" text-anchor="middle">${w[z]}%</text>`;}
  s+=`<rect x=${CX-10} y=${CY-36} width=20 height=72 rx=2 fill="#c9a86a" opacity=.9 />`;
  // keeper + bowler inside 30y ring
- const kp=P2(0,0.40), bw=P2(180,0.40);
- s+=`<circle cx=${CX} cy=${(CY+0.40*R).toFixed(0)} r=9 fill="#e2e8f0"/><text x=${CX} y=${(CY+0.40*R+3.5).toFixed(0)} font-size=8.5 font-weight=700 fill="#0d1a2b" text-anchor="middle">WK</text>`;
- s+=`<circle cx=${CX} cy=${(CY-0.40*R).toFixed(0)} r=9 fill="#e2e8f0"/><text x=${CX} y=${(CY-0.40*R+3.5).toFixed(0)} font-size=8.5 font-weight=700 fill="#0d1a2b" text-anchor="middle">B</text>`;
+ [[180,"WK"],[0,"B"]].forEach(([a,t])=>{const[x,y]=P2(a,0.40);
+   s+=`<circle cx=${x.toFixed(0)} cy=${y.toFixed(0)} r=9 fill="#e2e8f0"/><text x=${x.toFixed(0)} y=${(y+3.5).toFixed(0)} font-size=8.5 font-weight=700 fill="#0d1a2b" text-anchor="middle">${t}</text>`;});
  const zs=Object.keys(w).map(Number).sort((a,b)=>w[b]-w[a]), F=[];
  zs.slice(0,3).forEach(z=>F.push({a:ZA[z]*mir,f:0.9,c:"#ffd23f"}));
  zs.slice(3,5).forEach(z=>F.push({a:ZA[z]*mir,f:0.72,c:"#4ade80"}));
  zs.slice(5,8).forEach(z=>F.push({a:ZA[z]*mir,f:0.46,c:"#4ade80"}));
- const wl={"OUTSIDE_OFFSTUMP":75,"ON_THE_STUMPS":10,"DOWN_LEG":-80,"WIDE_OUTSIDE_OFFSTUMP":110}[p.weak_dir_pace];
- if(wl!==undefined)F.push({a:wl*mir,f:0.30,c:"#f87171"});
+ const wl={"OUTSIDE_OFFSTUMP":[155,0.44],"WIDE_OUTSIDE_OFFSTUMP":[125,0.42],"ON_THE_STUMPS":[-25,0.30],
+   "DOWN_LEG":[-155,0.44],"WIDE_DOWN_LEG":[-155,0.44]}[p.weak_dir_pace];
+ if(wl)F.push({a:wl[0]*mir,f:wl[1],c:"#f87171"});
  // dismissal dots (catch-map layer), placed by zone with deterministic jitter
  if(document.getElementById("showOuts").checked && p.outs){
    for(let z=1;z<=8;z++){const n=p.outs[z]||0;
