@@ -21,11 +21,15 @@ The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no
 |---|---|---|
 | 🔎 Batter explorer | Coach, analyst | Filter any batter by league, years, pace or spin, bowler type, length, line, innings, phase, entry over and venue. Shows the stat strip, RAA/WAA/Impact/WPA per ball with rankings against the same filters, a profile, a line × length heatmap and a wagon wheel. Needs the per-ball file (built by `metrics/ball_tags.py`, published as the `data` release file for the hosted app) |
 | 🌀 Bowler explorer | Coach, analyst | The same for bowlers: filter by batter hand, delivery type, length, line, over/round, phase and venue. Shows overs, economy, wickets, dot and boundary %, RAA/WAA/Impact/WPA saved per ball with rankings, when he bowls, where he lands it, his variations, how he takes wickets and where batters score off him. Needs the per-ball file, like the batter explorer |
+| 🏟️ Venue & conditions | Coach, analyst | Ground par, 1st vs 2nd innings scoring, pace vs spin economy & wickets by phase, length/line pitch map, and top performers at each venue |
+| 📋 Opposition match pack | Coach, analyst | Pre-fill an opponent's recent XI (or pick custom batters/bowlers), view a Batters × Bowling-Style RAA/100 heatmap, batter plans, bowler usage splits, and download a printable 1-page HTML match brief |
 | 🎯 Plan for a batter | Coach | Weak phases, lengths, lines and bowling styles, the plan in plain words, and the interactive field plan |
 | 🎳 Use a bowler | Coach | Phase usage and length mix, plus the batters to bowl him at and the ones to keep him away from |
-| 📋 Who bats next | Coach, captain | Set the over, the situation and the bowlers left; it ranks the batters to come and names who each should target |
-| 💰 Player value | Franchise | WPA, RAA, WAA and Impact for every player-season in 11 leagues, with filters and an efficiency-against-volume chart |
-| ⚖️ Compare players | Franchise, auction | Career totals and season-by-season value for up to five players |
+| 📝 Who bats next | Coach, captain | Set the over, the situation and the bowlers left; it ranks the batters to come and names who each should target |
+| 💰 Player value | Franchise | WPA, RAA, WAA and Impact for every player-season in 11 leagues (Batting, Bowling, and Combined All-rounders), with filters and efficiency-against-volume charts |
+| 🔍 Role & replacement scout | Franchise, scout | Find phase specialists (PP, Middle, Death) across all 11 leagues and identify statistical replacements by normalized role profile |
+| ⚖️ Compare players | Franchise, auction | Career totals, recent 3-year form, and season-by-season value for up to five players (Batting, Bowling, or All-round) |
+| 📊 Research & validation | Analyst, GM | Impact Player causal DiD study across 2,017 matches plus out-of-sample model checks (`0.857` AUC, `r = 0.997` WPA correlation, `r = 0.63` zone persistence) |
 
 ## Start here (no code needed)
 

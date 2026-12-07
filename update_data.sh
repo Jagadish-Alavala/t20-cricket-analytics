@@ -26,8 +26,14 @@ else
 fi
 
 # replace the per-ball file on the "data" release; the hosted Batter and Bowler explorers download it daily.
-# gh needs a token a background job can read: set GH_TOKEN (fine-grained, Contents: write on this repo only).
+# A background job can't unlock the keychain, so gh uses a fine-grained token (Contents: write on this repo only)
+# kept in a file only you can read. launchd's PATH has no /opt/homebrew/bin, hence the fallback path for gh.
+TOKEN_FILE="$HOME/.config/t20-analytics/gh_token"
+GH="$(command -v gh || echo /opt/homebrew/bin/gh)"
 if [ "${PUSH:-1}" = "1" ]; then
-  gh release upload data app/data/balls.parquet --clobber -R Jagadish-Alavala/t20-cricket-analytics 2>/dev/null \
-    && echo "per-ball file published" || echo "per-ball upload FAILED: the hosted explorers keep yesterday's data"
+  [ -z "$GH_TOKEN" ] && [ -r "$TOKEN_FILE" ] && GH_TOKEN="$(cat "$TOKEN_FILE")" && export GH_TOKEN
+  out=$("$GH" release upload data app/data/balls.parquet --clobber -R Jagadish-Alavala/t20-cricket-analytics 2>&1) \
+    && echo "per-ball file published" \
+    || { echo "per-ball upload FAILED (token missing or expired? $TOKEN_FILE): the hosted explorers keep the last upload"
+         echo "$out" | sed 's/^/  gh: /'; }
 fi
