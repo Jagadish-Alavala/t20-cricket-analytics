@@ -42,14 +42,16 @@ with st.sidebar.form("bowl_filters"):
     venue = st.multiselect("Venue", sorted(d.venue.dropna().cat.categories), placeholder="Any venue")
     st.form_submit_button("Apply filters", type="primary", width="stretch")
 
-base = d[d.year.between(*yrs) & (d.innings <= 2) & (d.league.isin(lg) if lg else True)]  # no super overs
-f = base[base.innings.isin(inns or [1, 2]) & base.phase.isin(phase or list(PHASE_LBL))]
+# Filters are masks over the shared table: copying all 1.2M rows per run is what ran the hosted app out of memory.
+# Only the bowler's own rows (me, p) and narrow column slices for the field-wide comparisons are materialised.
+mb = d.year.between(*yrs) & (d.league.isin(lg) if lg else True)  # super overs are dropped at load
+mf = mb & d.innings.isin(inns or [1, 2]) & d.phase.isin(phase or list(PHASE_LBL))
 if hand and len(hand) < 2:
-    f = f[f.bat_hand.isin(hand)]
+    mf &= d.bat_hand.isin(hand)
 for col, sel in (("variation", var), ("length", length), ("line", line), ("side", side), ("venue", venue)):
     if sel:
-        f = f[f[col].isin(sel)]
-me = f[f.bowler == bow]
+        mf &= d[col].isin(sel)
+me = d[mf & (d.bowler == bow)]
 if me.empty:
     st.warning(f"No balls for {bow} with these filters.")
     st.stop()
@@ -86,7 +88,7 @@ tiles([(f"{k} per ball", f"{nw[c].sum() / max(len(nw), 1):+.3f}", f"{nw[c].sum()
         pos(nw[c].sum()), DEF[k]) for k, c in [("RAA", "b_raa"), ("WAA", "b_waa"), ("Impact", "b_impact"), ("WPA", "b_wpa")]],
       min_w=170)
 
-fw = f[f.wide == 0]
+fw = d.loc[mf & (d.wide == 0), ["bowler", "b_raa", "b_waa", "b_impact", "b_wpa"]]  # only what the rankings need
 agg = fw.groupby("bowler", observed=True).agg(n=("b_raa", "size"), raa=("b_raa", "mean"), waa=("b_waa", "mean"),
                                               impact=("b_impact", "mean"), wpa=("b_wpa", "mean"))
 field = agg[agg.n >= MIN_FIELD]
@@ -121,7 +123,7 @@ tab_p, tab_ll, tab_s, tab_v = st.tabs(["Profile", "Lines and lengths", "Shot are
 
 # ---------------------------------------------------------------- profile (league and year filters only)
 with tab_p:
-    p = base[base.bowler == bow]
+    p = d[mb & (d.bowler == bow)]
     pn = p[p.wide == 0]
     st.caption("Uses only the league and year filters, so it describes the bowler as a whole.")
     matches = p.groupby(["match_id", "innings"], observed=True).ngroups
@@ -294,7 +296,7 @@ with tab_s:
                 c: st.column_config.NumberColumn(format="%.1f") for c in cols if c != "Balls"})
     else:
         st.caption(f"Not enough balls against {h.lower()}-handers with a recorded shot area.")
-    dq = delivery_quality(f, me)
+    dq = delivery_quality(d.loc[mf, ["wide", "length", "line", "phase", "conceded", "ctrl"]], me)
     if len(dq):
         st.markdown("**Delivery quality**: what he chose to bowl (plan) and how well it went (execution), against the "
                     "average bowler on the same length, line and phase")

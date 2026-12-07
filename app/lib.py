@@ -168,9 +168,14 @@ def footer():
                "Data: BCCI, Cricket Australia, Cricsheet (ODC-BY), Wikidata (CC0). Built by Jagadish Alavala.")
 
 
-@st.cache_data(show_spinner="Loading ball-by-ball data…", max_entries=1)
+@st.cache_resource(show_spinner="Loading ball-by-ball data…", max_entries=1)
 def _parquet(path, mtime):  # one entry: the newest file replaces the old one in memory
-    return pd.read_parquet(path)
+    # cache_resource shares one copy (cache_data pickles a copy per run, ~700 MB peak, over the free-tier limit).
+    # Read-only: the explorer pages filter it with masks and never change it in place. Super overs are dropped
+    # here (both explorers leave them out).
+    import pyarrow.parquet as pq
+    d = pq.read_table(path).to_pandas(split_blocks=True, self_destruct=True)  # lower read peak than pd.read_parquet
+    return d[d.innings <= 2].reset_index(drop=True)
 
 
 BALLS_URL = "https://github.com/Jagadish-Alavala/t20-cricket-analytics/releases/download/data/balls.parquet"

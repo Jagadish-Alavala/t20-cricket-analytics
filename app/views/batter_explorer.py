@@ -23,10 +23,9 @@ d = balls()
 if d is None:
     st.info("This page needs the ball-by-ball table. Build it with `python metrics/ball_tags.py`, then reload.")
     st.stop()
-d = d[d.wide == 0]  # a wide is not a ball faced
 
 # ---------------------------------------------------------------- filters
-vol = d.groupby("batter", observed=True).size()
+vol = d.loc[d.wide == 0, "batter"].value_counts()  # a wide is not a ball faced
 names = sorted(vol[vol >= 300].index)
 with st.sidebar.form("bat_filters"):
     bat = st.selectbox("Batter", names, index=names.index("Virat Kohli") if "Virat Kohli" in names else 0)
@@ -47,14 +46,16 @@ with st.sidebar.form("bat_filters"):
     venue = st.multiselect("Venue", sorted(d.venue.dropna().cat.categories), placeholder="Any venue")
     st.form_submit_button("Apply filters", type="primary", width="stretch")
 
-base = d[d.year.between(*yrs) & (d.innings <= 2) & (d.league.isin(lg) if lg else True)]  # no super overs
-f = base[base.innings.isin(inns or [1, 2]) & base.phase.isin(phase or list(PHASE_LBL))
-         & ((base.entry_ball - 1) // 6 + 1).between(*entry)]
+# Filters are masks over the shared table: copying all 1.2M rows per run is what ran the hosted app out of memory.
+# Only the batter's own rows (me, p) and narrow column slices for the field-wide comparisons are materialised.
+mb = (d.wide == 0) & d.year.between(*yrs) & (d.league.isin(lg) if lg else True)  # a wide is not a ball faced
+mf = mb & d.innings.isin(inns or [1, 2]) & d.phase.isin(phase or list(PHASE_LBL)) \
+    & ((d.entry_ball - 1) // 6 + 1).between(*entry)
 for col, sel in (("kind", kind), ("style", style), ("variation", var), ("length", length), ("line", line),
                  ("side", side), ("venue", venue)):
     if sel:
-        f = f[f[col].isin(sel)]
-me = f[f.batter == bat]
+        mf &= d[col].isin(sel)
+me = d[mf & (d.batter == bat)]
 if me.empty:
     st.warning(f"No balls for {bat} with these filters.")
     st.stop()
@@ -87,7 +88,7 @@ tiles([(f"{k} per ball", f"{me[c].sum() / len(me):+.3f}", f"{me[c].sum():+.1f} t
         pos(me[c].sum()), DEF[k]) for k, c in [("RAA", "raa"), ("WAA", "waa"), ("Impact", "impact"), ("WPA", "wpa")]],
       min_w=170)
 
-agg = f.groupby("batter", observed=True).agg(n=("raa", "size"), raa=("raa", "mean"), waa=("waa", "mean"),
+agg = d.loc[mf, ["batter", "raa", "waa", "impact", "wpa"]].groupby("batter", observed=True).agg(n=("raa", "size"), raa=("raa", "mean"), waa=("waa", "mean"),
                                              impact=("impact", "mean"), wpa=("wpa", "mean"))
 field = agg[agg.n >= MIN_FIELD]
 if bat in field.index:
@@ -121,7 +122,7 @@ tab_p, tab_ll, tab_s, tab_sh = st.tabs(["Profile", "Lines and lengths", "Shot ar
 
 # ---------------------------------------------------------------- profile (filters except league and years)
 with tab_p:
-    p = base[base.batter == bat]
+    p = d[mb & (d.batter == bat)]
     st.caption("Uses only the league and year filters, so it describes the batter as a whole.")
     first5 = p[p.ball_no <= 5].groupby("kind", observed=True).raa.mean()
     entry_over = (p.groupby(["match_id", "innings"], observed=True).entry_ball.first() - 1) // 6 + 1
@@ -269,7 +270,7 @@ with tab_s:
                 t.insert(0, "In the air %", 100 * sh.groupby("shot", observed=True).aerial.mean())
             cols = [c for c in ["Control %", "In the air %", "SR", "Balls/dis", "Balls", "% of balls"] if c in t.columns]
             st.dataframe(t[cols], width="stretch", height=380, column_config=NUM)
-    sq = shot_quality(f, me)
+    sq = shot_quality(d.loc[mf, ["shot", "phase", "bat_runs", "ctrl"]], me)
     if len(sq):
         sq = sq.dropna(axis=1, how="all")  # control index only where control is recorded
         st.markdown("**Shot quality**: how his shot selection (intent) and execution (efficacy, control) compare with "
