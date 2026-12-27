@@ -1,7 +1,38 @@
 {
- "matches": 5563,
- "deliveries": 1237845,
+ "matches": 5565,
+ "deliveries": 1238194,
  "first_year": 2008,
  "last_year": 2026,
- "latest_match": "2026-12-24"
+ "latest_match": "2026-12-26",
+ "wides": 40208,
+ "sparse_ca": 1139,
+ "parameters": {
+  "p0": 279.82670612251815,
+  "p1": -0.1825414424838834,
+  "p2": 0.01076607743604914,
+  "p3": -0.00024744980252047093,
+  "p4": 132.84149037451525,
+  "p5": -0.20137621014046767,
+  "p6": 0.015274525086672637,
+  "p7": -0.00046344221888068804,
+  "p8": 2.408736246597461,
+  "exponent": 6.229773472063285,
+  "close_intercept": 0.20452717276436813,
+  "close_slope": 0.7936080131511618
+ },
+ "quality": {
+  "Innings": 11057,
+  "Innings with conflicting limits or targets, WP suppressed": 60,
+  "Innings above 120 legal balls or 10 wickets": 8,
+  "Retired hurt events excluded": 49,
+  "Batting unmatched seasons": 4,
+  "Batting seasons requiring event-level dismissals": 202,
+  "Seasons with more dismissals than innings": 0,
+  "Bowling unmatched seasons": 3,
+  "Wide wickets with uncertain bowler credit": 10,
+  "Innings matched to Cricsheet": 5096,
+  "Innings without a reference": 5961,
+  "Innings flagged for source review": 513,
+  "Events flagged for source review": 1562
+ }
 }
