@@ -4,6 +4,7 @@ and the model checks of §5.4-5.6, §6.2 and §7. Run after t20_metrics.py.
   python t20_validate.py
 """
 import sqlite3
+from pathlib import Path
 import numpy as np, pandas as pd
 from scipy.optimize import brentq, minimize
 import t20_metrics as tm
@@ -12,7 +13,7 @@ con = sqlite3.connect(tm.DB, timeout=120)
 d = pd.read_sql("SELECT * FROM t20_ball_metrics", con)
 d["legal"] = d.legal.astype(bool)
 par = pd.read_sql("SELECT * FROM t20_par", con).set_index("match_id")
-ALIAS = {"Mitchell Marsh": "Mitch Marsh", "Rasikh Salam": "Rasikh Dar", "Varun Chakravarthy": "Varun Chakaravarthy"}
+ALIAS = {"Mitchell Marsh": "Mitch Marsh", "Rasikh Salam": "Rasikh Dar"}
 
 
 def auc(y, s):
@@ -53,9 +54,32 @@ print(f"projected before {before:.2f} (primer 183.57); four {4 + float(tm.R(p, 8
 
 # --- Published tables (IPL) -----------------------------------------------------------------------------------
 ipl = d[d.league == "IPL"]
-bat = lambda x: x.groupby("batter_name").agg(Inns=("match_id", "nunique"), Balls=("runs", "size"), Runs=("bat_runs", "sum"),
-                                             Impact=("impact", "sum"), RAA=("raa", "sum"), WAA=("waa", "sum"), WPA=("wpa", "sum"))
-b = bat(ipl[ipl.year.between(2023, 2026)])
+
+
+def bat_agg(x):
+    """Aggregate batting stats, attributing non-striker run-out wicket losses to out_key."""
+    has_split = "wkt_impact" in x
+    g = x.assign(
+        bat_imp=x.impact - x.wkt_impact if has_split else x.impact,
+        bat_wpa=x.wpa - x.wkt_wpa if has_split else x.wpa,
+    ).groupby("batter_key").agg(
+        batter_name=("batter_name", "first"), Inns=("match_id", "nunique"), Balls=("runs", "size"),
+        Runs=("bat_runs", "sum"), Impact=("bat_imp", "sum"), RAA=("raa", "sum"),
+        exp_outs=("exp_wkts", "sum"), WPA=("bat_wpa", "sum"),
+    )
+    out = x[x.is_wicket.astype(bool)]
+    outs = out.out_key.fillna(out.batter_key).value_counts()
+    g["WAA"] = g.exp_outs - outs.reindex(g.index).fillna(0)
+    if has_split:
+        ns = out[out.out_key.notna() & (out.out_key != out.batter_key)]
+        if len(ns):
+            ns_agg = ns.groupby("out_key")[["wkt_impact", "wkt_wpa"]].sum()
+            g["Impact"] += ns_agg.wkt_impact.reindex(g.index).fillna(0)
+            g["WPA"] += ns_agg.wkt_wpa.reindex(g.index).fillna(0)
+    return g.set_index("batter_name")[["Inns", "Balls", "Runs", "Impact", "RAA", "WAA", "WPA"]]
+
+
+b = bat_agg(ipl[ipl.year.between(2023, 2026)])
 b["SR"] = 100 * b.Runs / b.Balls
 show("Table 1: IPL 2023-26 batters by RAA", b, table("""
 Abhishek Sharma|51|1624|191.74|309.41|-8.66
@@ -69,7 +93,7 @@ Travis Head|38|1302|177.63|156.46|-5.26
 Shreyas Iyer|40|1288|163.66|110.90|9.38
 Sanju Samson|48|1580|154.15|90.32|12.23""").set_axis(["Inns", "Runs", "SR", "RAA", "WAA"], axis=1), ["Runs", "SR", "RAA", "WAA"])
 
-b = bat(ipl[ipl.year == 2026])
+b = bat_agg(ipl[ipl.year == 2026])
 b["SR"], b["Imp/Inns"] = 100 * b.Runs / b.Balls, b.Impact / b.Inns
 b["RAA/100"], b["WAA/100"], b["RAA/inns"], b["WAA/inns"] = 100 * b.RAA / b.Balls, 100 * b.WAA / b.Balls, b.RAA / b.Inns, b.WAA / b.Inns
 show("Table 4: IPL 2026 batters by Impact", b, table("""
@@ -93,12 +117,15 @@ Heinrich Klaasen|15|390|0.70|0.41|5.29|0.73
 Shubman Gill|16|449|2.29|0.52|7.36|0.70""").set_axis(["Inns", "Balls", "RAA/inns", "WAA/inns", "Imp/Inns", "WPA"], axis=1),
      ["Balls", "RAA/inns", "Imp/Inns", "WPA"])
 
-w = ipl[ipl.year == 2026]
-o = w.groupby("bowler").agg(Inns=("match_id", "nunique"), Balls=("runs", "size"), R=("runs", "sum"), Impact=("bowl_impact", "sum"),
-                            RAA=("raa_runs", "sum"), WAA=("waa", "sum"), WPA=("wpa", "sum"))
-o[["Impact", "RAA", "WAA", "WPA"]] *= -1
-o["Econ"], o["Imp/Inns"], o["RAA/100"], o["WAA/100"] = 6 * o.R / o.Balls, o.Impact / o.Inns, 100 * o.RAA / o.Balls, 100 * o.WAA / o.Balls
-show("Table 5: IPL 2026 bowlers by Impact", o, table("""
+w = ipl[ipl.year == 2026].copy()
+w["credit"] = w.bowler_wkt - w.exp_bowler_wkt
+o = w.groupby("bowler").agg(Inns=("match_id", "nunique"), Balls=("runs", "size"), R=("runs", "sum"), BR=("bat_runs", "sum"),
+                            Impact=("bowl_impact", "sum"), RAA=("raa_runs", "sum"), BRAA=("raa", "sum"), WAA=("credit", "sum"), WPA=("bowler_wpa", "sum"))
+o[["Impact", "RAA", "BRAA"]] *= -1
+card = pd.read_sql("SELECT bowler,SUM(conceded) charged,SUM(legal) legal FROM t20_events WHERE league='IPL' AND year=2026 GROUP BY bowler",con).set_index("bowler")
+o["Econ"], o["Econ(bat)"] = 6 * card.charged / card.legal.replace(0,np.nan), 6 * o.BR / o.Balls
+o["Imp/Inns"], o["RAA/100"], o["RAA/100(bat)"], o["WAA/100"] = o.Impact / o.Inns, 100 * o.RAA / o.Balls, 100 * o.BRAA / o.Balls, 100 * o.WAA / o.Balls
+show("Table 5: IPL 2026 bowlers by Impact (app uses total runs Econ/RAA; Primer Table 5 uses bat_runs)", o, table("""
 Bhuvneshwar Kumar|379|7.71|243.05|15.19|14.68|1.76
 Jofra Archer|361|8.78|139.86|8.74|-4.14|1.31
 Jason Holder|231|7.38|110.56|10.05|8.11|3.15
@@ -110,6 +137,9 @@ Lungi Ngidi|248|8.06|85.86|7.81|25.09|-0.45
 Rashid Khan|341|8.82|59.96|3.53|-9.84|1.37
 Jasprit Bumrah|301|7.67|36.71|2.82|31.13|-3.71""").set_axis(["Balls", "Econ", "Impact", "Imp/Inns", "RAA/100", "WAA/100"], axis=1),
      ["Balls", "Econ", "Impact", "RAA/100", "WAA/100"])
+print("   Primer bat_runs check -> " + ", ".join(
+    f"{p}: Econ(bat) {o.loc[p, 'Econ(bat)']:.2f}, RAA/100(bat) {o.loc[p, 'RAA/100(bat)']:.2f}"
+    for p in ["Bhuvneshwar Kumar", "Sunil Narine", "Rashid Khan", "Jasprit Bumrah"] if p in o.index))
 show("Table 8: IPL 2026 bowlers by WPA", o, table("""
 Bhuvneshwar Kumar|16|379|1.70
 Jofra Archer|16|361|1.22
@@ -121,24 +151,28 @@ Jasprit Bumrah|13|301|0.58""").set_axis(["Inns", "Balls", "WPA"], axis=1), ["Bal
 f = d[(d.start_date.str[:10] == "2024-06-29") & (d.league == "T20I") & d.venue.str.contains("Kensington|Bridgetown", na=False)]
 if len(f):
     print("\n== Table 6: 2024 T20 World Cup final, batting (primer: Axar +0.174 / +19.0, Kohli +0.077 / +14.7, Klaasen +0.481 / +22.1)")
-    print(f.groupby(["innings", "batter_name"]).agg(WPA=("wpa", "sum"), Impact=("impact", "sum")).round(3).to_string())
+    fb = pd.concat({inn: bat_agg(g)[["WPA", "Impact"]] for inn, g in f.groupby("innings")})
+    fb.index.names = ["innings", "batter_name"]
+    print(fb.round(3).to_string())
     print("bowling (primer: Arshdeep +0.637 / +21.3, Bumrah +0.419 / +18.5, Maharaj +0.104 / +12.2)")
-    g = f.groupby(["innings", "bowler"]).agg(WPA=("wpa", "sum"), Impact=("bowl_impact", "sum"))
-    print((-g).round(3).to_string())
+    g = f.groupby(["innings", "bowler"]).agg(WPA=("bowler_wpa", "sum"), Impact=("bowl_impact", "sum"))
+    g["Impact"] *= -1
+    print(g.round(3).to_string())
 else:
     print("\n== Table 6: 2024 T20 World Cup final not in the database")
 
 # --- §5.4 Impact and match results -------------------------------------------------------------------------------
 clean = par[par.clean.astype(bool)]
-inn = d[d.match_id.isin(clean.index)].groupby(["match_id", "innings"]).impact.sum().unstack().dropna()
+inn = pd.read_sql("SELECT match_id,innings,SUM(impact) AS impact FROM t20_events GROUP BY 1,2",con).pivot(index="match_id",columns="innings",values="impact").reindex(clean.index).dropna()
 delta, y = (inn[1] - inn[2]).values, clean.won_batting_first.reindex(inn.index).astype(float).values
-k = minimize(lambda c: np.mean(np.logaddexp(0, -(2 * y - 1) * c[0] * delta)), [0.1]).x[0]
+net_delta = 2 * delta  # net team1 Impact (imp1 - imp2) minus net team2 Impact (imp2 - imp1)
+k = minimize(lambda c: np.mean(np.logaddexp(0, -(2 * y - 1) * c[0] * net_delta)), [0.1]).x[0]
 # the primer fits the curve to the win rate in bins of Δ: same fit on 5-run bins
-bm = pd.DataFrame({"x": delta, "y": y}).groupby((delta // 5) * 5 + 2.5).agg(x=("x", "mean"), y=("y", "mean"), n=("y", "size"))
+bm = pd.DataFrame({"x": net_delta, "y": y}).groupby((net_delta // 5) * 5 + 2.5).agg(x=("x", "mean"), y=("y", "mean"), n=("y", "size"))
 bm = bm[bm.n >= 20]
 kb = minimize(lambda c: np.sum(bm.n * (bm.y - 1 / (1 + np.exp(-c[0] * bm.x))) ** 2), [0.1]).x[0]
-print(f"\n== §5.4 win rate vs Δ (team batting first Impact minus second): p = 1/(1+e^(-kΔ)), k = {k:.3f} (primer 0.25), "
-      f"odds per extra run x{np.exp(k):.2f} (primer x1.28), {len(delta)} matches (primer 2754); fit to binned win rates k = {kb:.3f}")
+print(f"\n== §5.4 win rate vs net Δ = 2*(imp1 - imp2): p = 1/(1+e^(-kΔ)), k = {k:.3f} (primer 0.25), "
+      f"odds per extra run x{np.exp(k):.2f} (primer x1.28), {len(delta)} matches (primer 2754); binned k = {kb:.3f} (raw imp1-imp2 k = {2*k:.3f})")
 
 # team strength = dataset-wide adjusted Impact per ball of each player, summed over the balls they faced / bowled
 bat_q, bowl_q = d.groupby("batter_key").adj_bat.mean(), d.groupby("bowler_key").adj_bowl.mean()
@@ -151,7 +185,7 @@ rng = np.random.default_rng(0)
 tr = rng.random(len(x)) < 0.65
 a, b_ = logistic(x[tr], y[tr])
 pt = 1 / (1 + np.exp(-(a + b_ * x[~tr])))
-print(f"   match winner from team strength difference: coef {b_:.3f} (primer 0.057), test AUC {auc(y[~tr], pt):.3f} (primer 0.725), "
+print(f"   match winner from team strength difference: coef {b_:.3f} (primer 0.057), retrospective AUC using full-sample player ratings {auc(y[~tr], pt):.3f} (primer 0.725), "
       f"log-loss {logloss(y[~tr], pt):.3f} vs null {logloss(y[~tr], np.full((~tr).sum(), y[tr].mean())):.3f} (primer 0.61 vs 0.693)")
 print("   (strengths come from the same matches, so this AUC is optimistic)")
 
@@ -187,11 +221,30 @@ wbf = wc.match_id.map(clean.won_batting_first).astype(bool)
 wc["won"] = np.where(wc.innings == 1, wbf, ~wbf).astype(float)
 bins = np.clip((wc.wp_before * 10).astype(int), 0, 9)
 ece = (wc.groupby(bins).apply(lambda g: abs(g.won.mean() - g.wp_before.mean()) * len(g)).sum()) / len(wc)
+inn1_wc = wc[wc.innings == 1]
+inn2_wc = wc[wc.innings == 2]
 print(f"\n== §6.2 win probability: Brier {np.mean((wc.wp_before - wc.won) ** 2):.3f} (primer 0.182), ECE {ece:.4f} (primer 0.0177), "
-      + ", ".join(f"innings {i} AUC {auc(g.won.values, g.wp_before.values):.3f}" for i, g in wc.groupby("innings")) + " (primer 0.703, 0.809)")
+      f"innings 1 AUC {auc(inn1_wc.won.values, inn1_wc.wp_before.values):.3f} (primer 0.703), "
+      f"overall AUC {auc(wc.won.values, wc.wp_before.values):.3f} (primer 0.809), "
+      f"innings 2 AUC {auc(inn2_wc.won.values, inn2_wc.wp_before.values):.3f}")
+
+# --- §5.3 Adjusted Impact summary ------------------------------------------------------------------------------------
+print("\n== §5.3 Adjusted Impact (global mean preserved, 2026 league breakdown per 100 balls)")
+print(f"   global raw impact/100 = {100*d.impact.mean():.2f}, adj_bat/100 = {100*d.adj_bat.mean():.2f}; "
+      f"-bowl_impact/100 = {-100*d.bowl_impact.mean():.2f}, adj_bowl/100 = {100*d.adj_bowl.mean():.2f}")
+print((100 * d[d.year == 2026].groupby("league")[["impact", "adj_bat", "adj_bowl"]].mean()).round(2).to_string())
 
 # --- §7 leverage by phase -------------------------------------------------------------------------------------------
 ph = pd.cut(d.balls_before, [-1, 35, 89, 999], labels=["Powerplay", "Middle", "Death"])
 print("\n== §7 leverage by innings and phase (primer: highest in the 1st-innings Powerplay, falling through the innings;"
       " 2nd innings more spread out, with high-leverage death overs)")
 print(d.groupby(["innings", ph], observed=True).leverage.describe()[["mean", "25%", "50%", "75%"]].round(3).to_string())
+
+# --- Reference seasons check (outputs/reference_vs_ours.csv) ---------------------------------------------------------
+ref_path = Path(__file__).resolve().parents[1] / "outputs" / "reference_vs_ours.csv"
+if ref_path.exists():
+    ref = pd.read_csv(ref_path)
+    tb = pd.read_sql("SELECT batter, year, impact, raa, waa FROM t20_batting WHERE league='IPL'", con)
+    chk = ref[["bat", "year", "imp_ref", "raa_ref", "waa_ref"]].merge(tb, left_on=["bat", "year"], right_on=["batter", "year"])
+    print("\n== outputs/reference_vs_ours.csv vs current t20_batting (IPL)")
+    print(chk[["bat", "year", "imp_ref", "impact", "raa_ref", "raa", "waa_ref", "waa"]].round(2).to_string(index=False))

@@ -28,8 +28,8 @@ OUT = Path(__file__).resolve().parents[1] / "app" / "data" / "balls.parquet"
 
 SQL = """
 SELECT b.match_id, b.innings, b.seq, b.year, b.league, b.venue, b.batting_team, b.batter_key, b.batter_name AS batter,
-       b.bowler_key, b.bowler, b.runs, b.bat_runs, b.wide, b.legal, b.is_wicket, b.run_out, b.out_key, b.balls_before,
-       b.wkts_before, b.raa, b.waa, b.exp_wkts, b.impact, b.wpa, b.bowl_impact, b.raa_runs,
+       b.bowler_key, b.bowler, b.runs, b.bat_runs, b.conceded, b.sparse_ca, b.exp_bowler_wkt, b.wkt_wpa, b.wkt_impact, b.wide, b.legal, b.is_wicket, b.bowler_wkt, b.event_kind, b.run_out, b.out_key, b.balls_before,
+       b.wkts_before, b.bowler_wpa, b.wpa AS team_wpa, b.raa, b.waa, b.exp_wkts, b.impact, b.wpa, b.bowl_impact, b.raa_runs,
        COALESCE(json_extract(c.raw, '$.commentary.message'), json_extract(c.raw, '$.comments[0].message')) AS msg,
        json_extract(c.raw, '$.lengthTypeId') AS ca_len, json_extract(c.raw, '$.lineTypeId') AS ca_line,
        json_extract(c.raw, '$.battingConnectionId') AS ca_conn, json_extract(c.raw, '$.bowlingTypeId') AS ca_type, json_extract(c.raw, '$.battingHandId') AS ca_bat_hand,
@@ -170,23 +170,59 @@ def check():
     print("ball_tags check ok")
 
 
-def wides(con, d, seq):
-    """t20_ball_metrics drops wides (no one faces them), but bowling economy needs them. Each wide takes its
-    match context and bowler from the next delivery in the same innings (the previous one if it was the last)."""
+def wides(con, d):
+    """Carry wide events from the scored source, including their actual players."""
     w = pd.read_sql("""
-        SELECT c.match_id, c.innings, c.seq, c.runs FROM commentary c
-        WHERE c.innings IN (1, 2) AND c.match_id IN (SELECT DISTINCT match_id FROM t20_ball_metrics)
-          AND (json_extract(c.raw, '$.isWide') = 1 OR c.scoring LIKE '%ʷᵈ%')""", con)
-    ctx = d.assign(seq=seq, match_id=d.match_id.astype(str))[
-        ["match_id", "innings", "seq", "year", "league", "venue", "batting_team", "batter_key", "batter", "bat_hand",
-         "bowler_key", "bowler", "kind", "style", "balls_before", "entry_ball", "phase", "side"]].sort_values("seq")
-    w = w.sort_values("seq")
-    m = pd.merge_asof(w, ctx, on="seq", by=["match_id", "innings"], direction="forward")
-    back = pd.merge_asof(w, ctx, on="seq", by=["match_id", "innings"], direction="backward")
-    m = m.fillna(back).dropna(subset=["bowler"])
-    m = m.assign(bat_runs=0, wide=1, legal=0, out=0, bowler_wkt=0, ball_no=0).drop(columns="seq")
-    print(f"  + {len(m):,} wides")
-    return m
+        SELECT match_id, innings, seq, year, league, venue, batting_team,
+               batter_key, batter_name AS batter, bowler_key, bowler,
+               wpa AS team_wpa, 0 AS model_out, runs, runs AS conceded, sparse_ca, balls_before, is_wicket AS team_wkt, out_key, bowler_wkt, event_kind
+        FROM t20_wides""", con)
+    # Fill descriptive labels by player ID, never by borrowing the next striker.
+    for key, cols in [("bowler_key", ["style", "kind", "bowler"]),
+                      ("batter_key", ["bat_hand", "batter"])]:
+        lookup = d.groupby([key, "league", "year"], observed=True, sort=False)[cols].first()
+        joined = w[ [key, "league", "year"] ].join(lookup, on=[key, "league", "year"])
+        for col in cols:
+            w[col] = joined[col].fillna(w[col]) if col in w else joined[col]
+    w["phase"] = pd.cut(w.balls_before // 6 + 1, [0,6,11,16,99], labels=["PP","Mid1","Mid2","Slog"]).astype(str)
+    w["dismissal"] = w.event_kind.str.capitalize().where(w.team_wkt.eq(1))
+    who = ["match_id", "innings", "batter_key"]  # when this batter came in; one who only ever faced a wide came in now
+    w = w.join(d.groupby(who, observed=True).entry_ball.first(), on=who)
+    w["entry_ball"] = w.entry_ball.fillna(w.balls_before + 1)
+    print(f"  + {len(w):,} wides")
+    return w.assign(bat_runs=0, wide=1, legal=0, out=0, ball_no=0)
+
+
+def attribute_off_strike(d, events):
+    """For per-batter aggregates record an off-strike or wide dismissal once.
+    team_wkt, out_key, seq and event_kind always retain the true delivery.
+    """
+    if events.empty:
+        return
+    # The latest earlier delivery faced by this player. Some players are
+    # dismissed before facing a ball. Only the team event exists in that case.
+    left = events[["match_id", "innings", "seq", "out_key", "event_kind"]].copy()
+    left["victim"] = left.out_key.fillna(events.batter_key)
+    right = d[["match_id", "innings", "seq", "batter_key"]].copy()
+    right["row"] = d.index
+    right = right.rename(columns={"batter_key":"victim"})
+    joined = pd.merge_asof(left.sort_values("seq"), right.sort_values("seq"),
+        on="seq", by=["match_id", "innings", "victim"], allow_exact_matches=False)
+    valid = joined.dropna(subset=["row"])
+    idx = valid.row.astype(int).to_numpy()
+    if "wkt_impact" in events:
+        for metric in ("impact", "wpa"):
+            delta = events.set_index(["match_id","innings","seq"])["wkt_"+metric]
+            values = valid.join(delta, on=["match_id","innings","seq"])["wkt_"+metric]
+            d.loc[idx, metric] += values.to_numpy()
+            # No earlier ball exists for a zero-ball run-out. Keep its loss
+            # on the event for full-innings totals, keyed by the actual victim.
+            missing = joined.loc[joined.row.isna(),["match_id","innings","seq"]]
+            ids = events.index[events.set_index(["match_id","innings","seq"]).index.isin(
+                pd.MultiIndex.from_frame(missing))]
+            d.loc[ids,"unfaced_"+metric] = events.loc[ids,"wkt_"+metric]
+    d.loc[idx, "out"] = 1
+    d.loc[idx, "dismissal"] = valid.event_kind.fillna("Unknown").str.capitalize().to_numpy()
 
 
 def build(db):
@@ -202,6 +238,9 @@ def build(db):
         t["side"] = side.map({"over": "Over", "round": "Round", "around": "Round"}).fillna(d.ca_from.map({"Over": "Over", "Round": "Round"}))
         dis = [first(DISMISSAL, m.lower()) if w and isinstance(m, str) else None for m, w in zip(d.msg, d.is_wicket)]
         t["dismissal"] = pd.Series(dis, index=d.index).fillna(d.ca_dis.map(CA_DIS).where(d.is_wicket.astype(bool)))
+        # Structured types and verified exceptions take priority over prose.
+        label = d.event_kind.str.capitalize().replace({"Lbw": "LBW"})
+        t["dismissal"] = label.where(d.is_wicket.astype(bool)).fillna(t.dismissal)
         air = pd.to_numeric(d.ca_air, errors="coerce").fillna(0) + pd.to_numeric(d.ca_airn, errors="coerce").fillna(0)
         t["aerial"] = np.where(d.ca_air.notna() | d.ca_airn.notna(), (air > 0).astype(float), np.nan)
         t["ctrl"] = np.where(d.ca_conn.isin(CA_FALSE), 0.0, np.where(d.ca_conn.isin(CA_GOOD), 1.0, np.nan))
@@ -213,7 +252,7 @@ def build(db):
     ca_style = d.ca_type.map({"OffSpin": "OB", "LegSpin": "LB", "Orthodox": "SLA", "Unorthodox": "LWS",
                               "FastSeam": "pace", "Medium": "pace"})
     style = ca_style.fillna(d.hint).groupby(d.bowler).agg(lambda s: s.mode().iloc[0] if s.notna().any() else None)
-    pb = pd.read_sql("SELECT 'B:' || player_id AS k, bowling_type, batting_hand FROM players WHERE source='B'", con)
+    pb = pd.read_sql("SELECT source || ':' || player_id AS k, bowling_type, batting_hand FROM players WHERE source IN ('B', 'SM')", con)
     s = d.bowler.map(style)
     spin = s.isin(["OB", "LB", "SLA", "LWS"])
     d["kind"] = np.where(spin, "spin", np.where(s.eq("pace"), "pace", d.bowler_key.map(pb.set_index("k").bowling_type)))
@@ -228,7 +267,6 @@ def build(db):
 
     # innings context: nth ball faced, team ball at entry, phase
     d = d.sort_values(["match_id", "innings", "seq"])
-    seq = d.seq.to_numpy()  # kept aside to place the wides
     nw = d[d.wide == 0]
     g = nw.groupby(["match_id", "innings", "batter_key"], sort=False, dropna=False, observed=True)
     d["ball_no"] = (g.cumcount() + 1).reindex(d.index).fillna(0)
@@ -236,47 +274,39 @@ def build(db):
     over = d.balls_before // 6 + 1
     d["phase"] = pd.cut(over, [0, 6, 11, 16, 99], labels=["PP", "Mid1", "Mid2", "Slog"]).astype(str)
     d["out"] = (d.is_wicket.astype(bool) & (d.out_key.isna() | (d.out_key == d.batter_key))).astype("int8")
-    # ponytail: a non-striker run out lands on a ball he did not face, so it is dropped here (tiny)
-    d["bowler_wkt"] = (d.is_wicket.astype(bool) & ~d.run_out.astype(bool)).astype("int8")
-    d["b_raa"], d["b_waa"], d["b_impact"], d["b_wpa"] = -d.raa_runs, -d.waa, -d.bowl_impact, -d.wpa  # bowler's side
-    # a run out at the non-striker's end belongs to the batter run out: put it on the last ball he faced
-    last = d[d.wide == 0].reset_index().groupby(["match_id", "innings", "batter_key"], observed=True)["index"].max()
-    ns = d[d.is_wicket.astype(bool) & d.out_key.notna() & (d.out_key != d.batter_key) & (d.wide == 0)]
-    idx = last.reindex(list(zip(ns.match_id, ns.innings, ns.out_key))).dropna().astype(int)
-    d.loc[idx.values, "out"] = 1
-    d.loc[idx.values, "dismissal"] = "Run out"
-    d["waa"] = d.exp_wkts - d.out  # batter: his own dismissals only (the view's waa, ball by ball)
+    # Preserve the actual team event separately from batter-level bookkeeping.
+    d["team_wkt"] = d.is_wicket.astype("int8")
+    d["b_raa"], d["b_waa"], d["b_impact"], d["b_wpa"] = -d.raa_runs, d.bowler_wkt - d.exp_bowler_wkt, -d.bowl_impact, d.bowler_wpa  # bowler's side
+    # In batter aggregates include non-striker dismissals on their last ball
+    # faced. Keep the true team wicket and victim on the event row.
+    ns = d[d.is_wicket.astype(bool) & d.out_key.notna() & (d.out_key != d.batter_key)]
+    d.loc[ns.index, "dismissal"] = None
+    # Reallocate only the wicket loss, preserving the team event on its actual row.
+    d["impact"] -= d.wkt_impact
+    d["wpa"] -= d.wkt_wpa
+    d["unfaced_impact"] = d["unfaced_wpa"] = 0.0
+    attribute_off_strike(d, ns)
+    d["model_out"] = d.out.copy()
+    wide_rows = wides(con, d)
+    attribute_off_strike(d, wide_rows[wide_rows.team_wkt.eq(1)])
+    d["waa"] = d.exp_wkts - d.model_out  # batter: his own dismissals only (the view's waa, ball by ball)
 
-    # Players are picked by name, which joins one player's BCCI and CA ids (BCCI even uses different ids for
-    # IPL and internationals). Two linked ids from the same source with one name in the same league and season are two people (two Amit
-    # Mishras in SMAT 2019): those ids get their team added. ponytail: same-name players who never meet in one
-    # league-season stay merged; a proper people register would fix that.
-    teams = d.groupby("match_id").batting_team.agg(lambda s: set(s.dropna()))
-    d["bowling_team"] = [next(iter(teams[m] - {t}), None) for m, t in zip(d.match_id, d.batting_team)]
-    for who, key, team in (("batter", "batter_key", "batting_team"), ("bowler", "bowler_key", "bowling_team")):
-        src = d[key].astype(str).str.split(":").str[0]
-        linked = d[src != "?"]  # '?:' ids are unlinked names, never a second person
-        n = linked.groupby([linked[who], src[src != "?"], linked.league, linked.year], observed=True)[key].transform("nunique")
-        clash_keys = set(linked.loc[n > 1, key].dropna())
-        side = d[d[key].isin(clash_keys)].groupby(key, observed=True)[team].agg(
-            lambda s: s.mode().iloc[0] if s.notna().any() else "")
-        lab = d[key].map(side)
-        d[who] = np.where(lab.notna(), d[who].astype(str) + " (" + lab.fillna("") + ")", d[who])
-
-    keep = ["match_id", "innings", "year", "league", "venue", "batting_team", "batter_key", "batter", "bat_hand",
+    keep = ["unfaced_impact","unfaced_wpa","model_out","team_wpa","conceded", "sparse_ca", "match_id", "innings", "seq", "team_wkt", "event_kind", "out_key", "year", "league", "venue", "batting_team", "batter_key", "batter", "bat_hand",
             "bowler_key", "bowler", "kind", "style", "runs", "bat_runs", "wide", "legal", "out", "bowler_wkt", "dismissal",
             "balls_before", "ball_no", "entry_ball", "phase", "length", "line", "foot", "zone", "shot", "variation",
             "side", "aerial", "ctrl", "ang", "mag", "raa", "waa", "impact", "wpa", "b_raa", "b_waa", "b_impact", "b_wpa"]
     d = d[keep].reset_index(drop=True)
-    d = pd.concat([d, wides(con, d, seq)], ignore_index=True)
-    # charged to the bowler: off the bat, wides, and the one-run no-ball penalty (byes and leg byes are not his)
-    d["conceded"] = np.where(d.wide == 1, d.runs, d.bat_runs + ((d.legal == 0) & (d.wide == 0)))
-    for c in ["match_id", "league", "venue", "batting_team", "batter_key", "batter", "bat_hand", "bowler_key", "bowler",
+    d = pd.concat([d, wide_rows], ignore_index=True)
+    d = d.sort_values(["match_id", "innings", "seq"], ignore_index=True)
+    if d.duplicated(["match_id", "innings", "seq"]).any():
+        raise ValueError("Duplicate deliveries in the export")
+    for c in ["match_id", "event_kind", "out_key", "league", "venue", "batting_team", "batter_key", "batter", "bat_hand", "bowler_key", "bowler",
               "kind", "style", "phase", "length", "line", "foot", "zone", "shot", "variation", "side", "dismissal"]:
         d[c] = d[c].astype("category")
+    d["seq"] = d.seq.astype("int16")
     d["ang"] = pd.to_numeric(d.ang, errors="coerce").where(pd.to_numeric(d.mag, errors="coerce") > 0)
     d["mag"] = pd.to_numeric(d.mag, errors="coerce").where(d.ang.notna())  # CA shot end point: angle (90 = keeper, 270 = bowler), distance
-    for c in ["ang", "mag", "raa", "waa", "impact", "wpa", "ctrl", "aerial", "b_raa", "b_waa", "b_impact", "b_wpa"]:
+    for c in ["unfaced_impact","unfaced_wpa","team_wpa","ang", "mag", "raa", "waa", "impact", "wpa", "ctrl", "aerial", "b_raa", "b_waa", "b_impact", "b_wpa"]:
         d[c] = d[c].astype("float32")
     d = d.astype({"innings": "int8", "year": "int16", "runs": "int8", "bat_runs": "int8", "conceded": "int8", "wide": "int8", "legal": "int8",
                   "balls_before": "int16", "ball_no": "int16", "entry_ball": "int16"})

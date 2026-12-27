@@ -1,35 +1,40 @@
-# T20 Cricket Analytics
+# T20 Franchise Cricket Analytics
 
-Analytics for coaching staff and franchise analysts, built from ball-by-ball data. Before a game, it shows how to bowl to a batter and where to put the field. During a game, it suggests who should walk in next. For retention and auction calls, it shows which players actually add runs and wins.
+Ball-by-ball analytics for franchise GMs, coaches, scouts, and analysts. Organized by franchise department: auction valuation and walk-away bid ceilings, match-day MILP bowling plans and dugout win probability, 24-hour post-match execution reviews, and WPL domestic scouting.
 
-Two datasets feed it:
-- **Tactics data:** about 459,000 deliveries with line, length, shot and control tags, IPL plus seven leagues, 2020–2024.
-- **Metrics data:** 5,200+ men's T20 matches (growing daily), 1.1 million deliveries, IPL 2008–2026, plus internationals, SMAT, T20 Blast, BBL, CPL and other leagues.
+Three datasets feed the system:
+- **Metrics & ball-by-ball archive:** 5,565+ men's T20 matches (1.28M deliveries, IPL 2008–2026 plus internationals, SMAT, T20 Blast, BBL, CPL, SA20, and other leagues) plus 54,976 Women's T20 deliveries (WPL 2023–2026 & Indian domestic T20).
+- **Franchise decision pillars:** 802 historical IPL auction sales (2020–2027), 367 IPL matches (2022–2026) for MILP bowling optimization & Home-7 venue fit, and leave-match-out IPL 2026 spell attribution tables.
+- **Tactics sandbox (2020–2024):** ~459,000 deliveries with line, length, shot, and control tags across IPL plus seven leagues.
 
-**Live app: [t20-cricket-analytics.streamlit.app](https://t20-cricket-analytics.streamlit.app/)**. Player value and season tables refresh daily.
+**Live app: [t20-cricket-analytics.streamlit.app](https://t20-cricket-analytics.streamlit.app/)**. Season tables and per-ball explorer data refresh daily.
 
-## The app
+## The War Room App
 
 ```bash
 pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-The app runs on the derived tables in `outputs/` and `app/data/`, so it needs no raw data. It is deployed on Streamlit Community Cloud from `app/streamlit_app.py`, installing only `app/requirements.txt`. The Batter and Bowler explorers need the per-ball file: locally the app uses `app/data/balls.parquet`; the hosted app downloads the copy `update_data.sh` publishes as the `data` release file, and refetches it daily.
+The hosted app runs on derived tables in `outputs/` and `app/data/` (including lightweight `app/data/pillars/` CSVs), installing only `app/requirements.txt`. Locally the explorers read `app/data/balls.parquet`; on Streamlit Community Cloud they fetch the daily copy published to the `data` GitHub Release.
 
-| Page | For | What it does |
+| Department | Page | What it does |
 |---|---|---|
-| 🔎 Batter explorer | Coach, analyst | Filter any batter by league, years, pace or spin, bowler type, length, line, innings, phase, entry over and venue. Shows the stat strip, RAA/WAA/Impact/WPA per ball with rankings against the same filters, a profile, a line × length heatmap and a wagon wheel. Needs the per-ball file (built by `metrics/ball_tags.py`, published as the `data` release file for the hosted app) |
-| 🌀 Bowler explorer | Coach, analyst | The same for bowlers: filter by batter hand, delivery type, length, line, over/round, phase and venue. Shows overs, economy, wickets, dot and boundary %, RAA/WAA/Impact/WPA saved per ball with rankings, when he bowls, where he lands it, his variations, how he takes wickets and where batters score off him. Needs the per-ball file, like the batter explorer |
-| 🏟️ Venue & conditions | Coach, analyst | Ground par, 1st vs 2nd innings scoring, pace vs spin economy & wickets by phase, length/line pitch map, and top performers at each venue |
-| 📋 Opposition match pack | Coach, analyst | Pre-fill an opponent's recent XI (or pick custom batters/bowlers), view a Batters × Bowling-Style RAA/100 heatmap, batter plans, bowler usage splits, and download a printable 1-page HTML match brief |
-| 🎯 Plan for a batter | Coach | Weak phases, lengths, lines and bowling styles, the plan in plain words, and the interactive field plan |
-| 🎳 Use a bowler | Coach | Phase usage and length mix, plus the batters to bowl him at and the ones to keep him away from |
-| 📝 Who bats next | Coach, captain | Set the over, the situation and the bowlers left; it ranks the batters to come and names who each should target |
-| 💰 Player value | Franchise | WPA, RAA, WAA and Impact for every player-season in 11 leagues (Batting, Bowling, and Combined All-rounders), with filters and efficiency-against-volume charts |
-| 🔍 Role & replacement scout | Franchise, scout | Find phase specialists (PP, Middle, Death) across all 11 leagues and identify statistical replacements by normalized role profile |
-| ⚖️ Compare players | Franchise, auction | Career totals, recent 3-year form, and season-by-season value for up to five players (Batting, Bowling, or All-round) |
-| 📊 Research & validation | Analyst, GM | Impact Player causal DiD study across 2,017 matches plus out-of-sample model checks (`0.857` AUC, `r = 0.997` WPA correlation, `r = 0.63` zone persistence) |
+| **GM & Auction** | Auction war room | Match Involvement × Archetype WAR, walk-forward pricing backtest (`r = 0.640`, `74.7%` band coverage), cheap substitutes, walk-away bid ceilings, 300-run Big Stack Monte Carlo, and 1-page printable GM brief |
+| **GM & Auction** | Player value | Season-by-season RAA, WAA, Impact, Adjusted Impact, and WPA across 14 leagues (Batting, Bowling, All-rounders) |
+| **GM & Auction** | Role & replacement scout | Phase specialists (PP, Middle, Death) and statistical replacement discovery by normalized role profile |
+| **GM & Auction** | Compare players | Side-by-side career, recent 3-year form, and season trajectories for up to five players |
+| **GM & Auction** | WPL scouting watchlist | Uncapped & capped Indian domestic Women's T20 batting and bowling watchlists with tier-by-phase baselines |
+| **Match Day & Tactics** | Tactical MILP & Home-7 | Exact `scipy.optimize.milp` 20-over bowling rotations (`+15.7–26.4` runs saved vs naive templates), 40 dynamic entry-point float rules, 13-venue match-bootstrap dew shifts, Home-7 fit, and 1-page printable match brief |
+| **Match Day & Tactics** | Opposition match pack | Pre-fill an opponent's recent XI, inspect Batters × Bowling-Style RAA/100 heatmaps, and export a 1-page HTML match brief |
+| **Match Day & Tactics** | Venue & conditions | Ground par, 1st vs 2nd innings scoring, pace vs spin economy & wickets by phase, and pitch maps |
+| **Match Day & Tactics** | 20-over bowling planner | Interactive 20-over allocation workbench over ball-by-ball matchup profiles |
+| **Match Day & Tactics** | Post-match review card | Leave-match-out 3-way spell attribution (`Actual − Planned EV == Execution Cost + Variance/Batting`), turning-point WPA audit, and 1-page printable review card |
+| **Match Day & Tactics** | Dugout win-prob & par | Live 20-over scenario engine with calibrated DL Pro resource curve (proportional low-par scaling) and late-chase logistic blend |
+| **Explorers** | Batter & Bowler explorers | Ball-by-ball filterable dashboards with RAA/WAA/Impact/WPA rankings, pitch maps, wagon wheels, and catch maps |
+| **Explorers** | Stat builder | Custom multi-dimensional query builder across phase, bowler style, length, line, variation, innings, and league |
+| **Tactical Sandbox (2020–24)** | Plan for a batter / Use a bowler / Who bats next | Interactive field-setting tool, length/line matchup advice, and batting-order heuristic |
+| **Research & Validation** | Impact Player study & Methods | Observational DiD study across 2,017 matches, holdout calibration (`0.811` AUC, `0.0034` ECE), and delivery-level `t20basics` primer cross-check |
 
 ## Start here (no code needed)
 

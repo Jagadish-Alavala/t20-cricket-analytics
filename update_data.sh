@@ -3,13 +3,20 @@
 # Run it after the daily scrape and t20_metrics.py (bcci_commentary/daily.sh calls it). The running app
 # picks the new files up on its own; no restart needed.
 #   CRICKET_DB=/path/to/cricket.db ./update_data.sh
-set -e
+set -eo pipefail
 cd "$(dirname "$0")"
 export CRICKET_DB="${CRICKET_DB:-$HOME/Cric_analytics/bcci_commentary/cricket.db}"
 echo "=== app data update $(date)"
-.venv/bin/python metrics/export_seasons.py
-.venv/bin/python metrics/ball_tags.py | grep -E "wrote|check"
+.venv/bin/python metrics/refresh.py
 echo "app data up to date"
+
+# sync Gold Parquet + Star Dimensions in cricket_warehouse (strictly read-only on CRICKET_DB, ~5s; non-fatal)
+WAREHOUSE_ETL="${WAREHOUSE_ETL:-$HOME/Cric_analytics/cricket_warehouse/build_warehouse.py}"
+if [ "${SYNC_WAREHOUSE:-1}" = "1" ] && [ -f "$WAREHOUSE_ETL" ]; then
+  .venv/bin/python "$WAREHOUSE_ETL" --source-db "$CRICKET_DB" --skip-commentary \
+    && echo "cricket_warehouse Gold + Dimensions synced (read-only)" \
+    || echo "warehouse sync skipped/failed (non-fatal)"
+fi
 
 # publish the refreshed season tables to GitHub (and the per-ball file, as a release file); PUSH=0 skips this.
 # Only these data files are committed, so other work in progress in this folder is never swept in.

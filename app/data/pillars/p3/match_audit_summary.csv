@@ -1,0 +1,4 @@
+match_id,match_label,venue,score_1st,score_2nd,total_runs,tracked_pct,ctrl_coverage_pct,n_spells,mean_exec_pct
+698fa044-fc1f-4e50-8d48-0f02c3c7112f,DC vs PBKS,"Arun Jaitley Stadium, New Delhi",256,246,502,85.0,0.0,11,41.7
+4a24dbd1-e67f-40db-be9d-82e896edc0ab,MI vs SRH,"Wankhede Stadium, Mumbai",236,241,477,84.9,0.0,11,45.1
+f37d5c96-bf47-4b11-9e75-1605120a895f,RCB vs MI,"Wankhede Stadium, Mumbai",228,212,440,84.6,0.0,11,40.0

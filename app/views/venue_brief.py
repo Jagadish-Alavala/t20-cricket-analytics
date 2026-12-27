@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from lib import (
-    BLUE, EXPLORER_PHASES as PHASE_LBL, LENGTHS, LINES, ORANGE, PACE_SPIN,
-    balls, footer, header, pitch_map, signed, tiles,
+    BLUE, EXPLORER_PHASES as PHASE_LBL, LENGTHS, LINES, ORANGE, PACE_SPIN, VENUE_ALIASES,
+    balls, footer, header, norm_venue_series, pitch_map, signed, tiles,
 )
 
 header(
@@ -18,11 +18,13 @@ if d is None:
     st.info("This page needs the ball-by-ball table. Build it with `python metrics/ball_tags.py`, then reload.")
     st.stop()
 
-# Pre-compute venue counts using minimal columns to keep memory low
-v_counts = d.loc[d.venue.notna(), ["venue", "match_id"]].groupby("venue", observed=True)["match_id"].nunique()
+# Pre-compute canonical venue counts using minimal columns to keep memory low
+v_pairs = d.loc[d.venue.notna(), ["venue", "match_id"]].drop_duplicates()
+v_pairs["venue_n"] = norm_venue_series(v_pairs["venue"])
+v_counts = v_pairs.groupby("venue_n")["match_id"].nunique()
 venues = v_counts[v_counts >= 5].sort_values(ascending=False).index.tolist()
 if not venues:
-    venues = sorted(d.venue.dropna().cat.categories)
+    venues = sorted(v_pairs["venue_n"].dropna().unique().tolist())
 
 default_venue = next((v for v in venues if "Wankhede" in v), venues[0])
 y0, y1 = int(d.year.min()), int(d.year.max())
@@ -32,8 +34,9 @@ venue = c1.selectbox("Venue (5+ matches)", venues, index=venues.index(default_ve
 lg = c2.multiselect("League", sorted(d.league.cat.categories), placeholder="All leagues")
 yrs = c3.slider("Seasons", y0, y1, (max(y0, y1 - 4), y1))
 
+venue_variants = [venue] + [k for k, val in VENUE_ALIASES.items() if val == venue]
 m_base = d.year.between(*yrs) & (d.league.isin(lg) if lg else True)
-m_ven = m_base & (d.venue == venue)
+m_ven = m_base & d.venue.isin(venue_variants)
 
 COLS = [
     "match_id", "innings", "year", "batter", "bowler", "kind", "phase",
@@ -49,14 +52,14 @@ for c in ("bat_runs", "conceded", "wide", "legal"):
 
 n_matches = int(v.match_id.nunique())
 
-# Completed 1st-innings totals (innings==1 with at least 114 legal balls or 10 wickets)
-v_runs = d.loc[m_ven, ["match_id", "innings", "runs", "legal", "out"]].copy()
+# Completed 1st-innings totals (innings==1 with 120 legal balls or 10 wickets)
+v_runs = d.loc[m_ven, ["match_id", "innings", "runs", "legal", "team_wkt"]].copy()
 for c in ("runs", "legal"):
     v_runs[c] = v_runs[c].astype("int64")
 inn_tot = v_runs.groupby(["match_id", "innings"], observed=True).agg(
-    total=("runs", "sum"), legal=("legal", "sum"), wkts=("out", "sum")
+    total=("runs", "sum"), legal=("legal", "sum"), wkts=("team_wkt", "sum")
 ).reset_index()
-full_i1 = inn_tot[(inn_tot.innings == 1) & ((inn_tot.legal >= 114) | (inn_tot.wkts >= 10))]
+full_i1 = inn_tot[(inn_tot.innings == 1) & ((inn_tot.legal == 120) | (inn_tot.wkts >= 10))]
 avg_i1 = full_i1.total.mean() if len(full_i1) else np.nan
 
 # Pace vs Spin & 1st vs 2nd innings RPO
@@ -69,14 +72,14 @@ pace = v[v.kind == "pace"]
 spin = v[v.kind == "spin"]
 pace_econ = 6 * pace.conceded.sum() / max(int(pace.legal.sum()), 1)
 spin_econ = 6 * spin.conceded.sum() / max(int(spin.legal.sum()), 1)
-pace_b_wkt = pace.legal.sum() / max(int(pace.bowler_wkt.sum()), 1)
-spin_b_wkt = spin.legal.sum() / max(int(spin.bowler_wkt.sum()), 1)
+pace_b_wkt = pace.legal.sum() / pace.bowler_wkt.sum() if pace.bowler_wkt.sum() else np.nan
+spin_b_wkt = spin.legal.sum() / spin.bowler_wkt.sum() if spin.bowler_wkt.sum() else np.nan
 bnd_pct = 100 * v[v.legal == 1].bat_runs.isin([4, 6]).mean() if (v.legal == 1).any() else np.nan
 
 tiles(
     [
         ("Matches", f"{n_matches:,}", f"{yrs[0]}–{yrs[1]}", None, None),
-        ("Avg 1st inns total", f"{avg_i1:.0f}" if pd.notna(avg_i1) else "–", f"{len(full_i1)} completed inns", None, None),
+        ("Avg 1st inns total", f"{avg_i1:.0f}" if pd.notna(avg_i1) else "–", f"{len(full_i1)} 120-ball or all-out inns", None, None),
         ("1st vs 2nd inns RPO", f"{rpo1:.2f} / {rpo2:.2f}", "batting 1st vs chasing", None, None),
         ("Pace economy", f"{pace_econ:.2f}", f"{pace_b_wkt:.1f} balls/wkt", None, None),
         ("Spin economy", f"{spin_econ:.2f}", f"{spin_b_wkt:.1f} balls/wkt", None, None),
@@ -239,7 +242,8 @@ with tab_top:
         )
     with b:
         st.markdown("**Top bowlers at this venue**")
-        vw = v[v.wide == 0].groupby("bowler", observed=True).agg(
+        vw = v.groupby("bowler", observed=True).agg(
+            Nonwide=("wide", lambda s: int(s.eq(0).sum())),
             Balls=("legal", "sum"),
             Runs=("conceded", "sum"),
             Wkts=("bowler_wkt", "sum"),
@@ -247,7 +251,7 @@ with tab_top:
         )
         vw = vw[vw.Balls >= min_b].copy()
         vw["Econ"] = 6 * vw.Runs / vw.Balls.replace(0, np.nan)
-        vw["RAA/100"] = 100 * vw.RAA / vw.Balls
+        vw["RAA/100"] = 100 * vw.RAA / vw.Nonwide.replace(0, np.nan)
         st.dataframe(
             vw.sort_values("RAA/100", ascending=False).head(15)[["Balls", "Runs", "Wkts", "Econ", "RAA", "RAA/100"]],
             width="stretch",

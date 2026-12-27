@@ -3,18 +3,14 @@ import pandas as pd
 import streamlit as st
 from lib import data, story_html, footer, header, tiles, INK2
 
-header("What the Impact Player rule changed",
-       "IPL against leagues without the rule (T20 Blast, CPL), with SMAT as an on-off case: 2,017 full-length "
-       "matches, 2019–2026. Difference in differences with season effects; 95% ranges from a bootstrap over matches.",
+header("How IPL roles and scoring changed after 2023",
+       "Historical 2019–26 research snapshot. The comparison leagues differ in playing conditions and player mix.",
        eyebrow="Research")
-tiles([("Top-7 bowling share, IPL", "25% → 13%", "rule effect −7.8 points", None, None),
-       ("First-innings runs from the rule", "+10 to 15", "of the +23 IPL rise", None, None),
-       ("Top-3 strike rate vs controls", "+17", "RAA +6.9 per 100 balls", None, None),
-       ("Top-3 WPA per 100 balls", "−0.01", "no extra wins", None, None)], min_w=190)
-with st.container(border=True):
-    st.markdown("**For a franchise:** the rule made top orders faster, not more valuable. Paying for strike rate at "
-                "the top buys runs, but not wins. The real change is fewer batting all-rounders bowling, so specialist "
-                "bowlers' overs matter more.")
+effect = data("impact_player_effect.csv")
+effect = effect[effect.iloc[:,1] == "rule_ipl"]
+tiles([("First-innings change", f"{r.effect:+.1f} runs", f"{r.iloc[0]} • 95% interval {r.lo95:+.1f} to {r.hi95:+.1f}", None, None)
+       for _,r in effect.iterrows()], min_w=230, cols=2)
+st.caption("First-innings intervals use HC1 robust errors. Role comparisons use match resampling. The narrower comparison includes zero in its interval, so interpret the effect cautiously. These archived estimates predate the scoring revisions.")
 
 t1, t2, t3, t4 = st.tabs(["Totals", "Roles", "Leaders since 2023", "Full story"])
 with t1:
@@ -50,11 +46,12 @@ with t2:
 with t3:
     ld = data("impact_player_wpa_leaders.csv").drop(columns="batter_key")
     N = st.column_config.NumberColumn
-    st.caption("IPL batters with the most wins added since the rule came in (2023–2026).")
+    st.caption("IPL batters with the highest historical WPA since the rule came in (2023–2026).")
     st.dataframe(ld, hide_index=True, width="stretch", column_config={
         "name": "Batter", "balls": N("Balls"), "sr": N("SR", format="%.1f"), "wpa": N("WPA", format="%+.2f"),
         "raa/100": N("RAA/100", format="%+.1f"), "waa/100": N("WAA/100", format="%+.2f"),
         "impact/100": N("Impact/100", format="%+.1f")})
 with t4:
+    st.caption("Archived interpretation. See the uncertainty intervals above before drawing conclusions.")
     st.iframe(story_html(), height=1200)
 footer()

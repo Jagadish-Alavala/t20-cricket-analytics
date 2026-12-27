@@ -1,0 +1,4 @@
+strategy,n_sims,mean_squad_war,p10_squad_war,p90_squad_war,mean_war_bought,mean_spent_cr,mean_closing_cr,mean_war_per_10cr,top3_prob_pct,purse_trap_pct,mean_base_fillers,max_os_observed,min_closing_cr
+Aggressive_Marquee,300,14.84,14.322,15.306,1.692,29.29,10.86,0.574,0.0,0.0,0.0,8,1.83
+Disciplined_Fair_Value,300,18.16,17.477,18.729,5.012,19.3,20.85,2.602,70.7,0.0,0.0,8,16.07
+Weston_Big_Stack,300,16.915,16.311,17.409,3.767,15.75,24.4,2.394,11.3,0.0,0.0,7,20.32

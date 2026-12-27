@@ -4,8 +4,8 @@ import pandas as pd
 import altair as alt
 import streamlit as st
 from lib import (
-    DIV_MID, EXPLORER_PHASES as PHASE_LBL, SURFACE,
-    balls, footer, header, signed, tiles,
+    DIV_MID, EXPLORER_PHASES as PHASE_LBL, SURFACE, TEAM_ALIASES,
+    balls, footer, header, norm_team_series, signed, tiles,
 )
 
 STYLES = ["Pace", "OB", "LB", "SLA", "LWS"]
@@ -38,9 +38,10 @@ yrs = c2.slider("Seasons", y0, y1, (max(y0, y1 - 3), y1))
 
 m_scope = d.year.between(*yrs) & (d.league.isin(lg) if lg else True)
 
-# Team pre-fill helper using minimal column read
-teams_df = d.loc[m_scope & d.batting_team.notna(), ["batting_team", "match_id"]]
-team_counts = teams_df.groupby("batting_team", observed=True)["match_id"].nunique()
+# Team pre-fill helper using minimal column read with canonical team names
+teams_df = d.loc[m_scope & d.batting_team.notna(), ["batting_team", "match_id"]].drop_duplicates()
+teams_df["team_n"] = norm_team_series(teams_df["batting_team"])
+team_counts = teams_df.groupby("team_n")["match_id"].nunique()
 teams = sorted(team_counts[team_counts >= 3].index.tolist())
 prefill_team = c3.selectbox("Pre-fill squad from team (optional)", ["Custom selection"] + teams)
 
@@ -52,10 +53,11 @@ default_bowls = [n for n in ["Jasprit Bumrah", "Arshdeep Singh", "Rashid Khan", 
 
 if prefill_team != "Custom selection":
     # Batters who batted for `prefill_team`; bowlers who bowled in matches involving `prefill_team` for the other side
-    t_matches = d.loc[m_scope & (d.batting_team == prefill_team), "match_id"].unique()
+    team_variants = [prefill_team] + [k for k, v in TEAM_ALIASES.items() if v == prefill_team]
+    t_matches = d.loc[m_scope & d.batting_team.isin(team_variants), "match_id"].unique()
     sub = d.loc[m_scope & d.match_id.isin(t_matches), ["batting_team", "batter", "bowler", "wide"]]
-    t_bats = sub[(sub.batting_team == prefill_team) & (sub.wide == 0)]["batter"].value_counts().head(7).index.tolist()
-    t_bowls = sub[sub.batting_team != prefill_team]["bowler"].value_counts().head(6).index.tolist()
+    t_bats = sub[sub.batting_team.isin(team_variants) & (sub.wide == 0)]["batter"].value_counts().head(7).index.tolist()
+    t_bowls = sub[~sub.batting_team.isin(team_variants)]["bowler"].value_counts().head(6).index.tolist()
     if t_bats:
         default_bats = [b for b in t_bats if b in bat_pool] or default_bats
     if t_bowls:
@@ -120,14 +122,18 @@ if pick_bats:
             weak_style = "–"
 
         # Weakest length & line (min 15 balls)
-        ln = x.dropna(subset=["length"]).groupby("length", observed=True).agg(b=("bat_runs", "size"), raa=("raa", "sum"))
-        ln = ln[ln.b >= 15]
-        weak_len = f"{ln.assign(r=100*ln.raa/ln.b).r.idxmin()}" if len(ln) else "–"
-        li = x.dropna(subset=["line"]).groupby("line", observed=True).agg(b=("bat_runs", "size"), raa=("raa", "sum"))
-        li = li[li.b >= 15]
-        weak_line = f"{li.assign(r=100*li.raa/li.b).r.idxmin()}" if len(li) else "–"
+        # Evaluate the joint cell the coach would ask a bowler to deliver.
+        cells = x.groupby(["length", "line"], observed=True).agg(
+            balls=("bat_runs", "size"), raa=("raa", "sum"), matches=("match_id", "nunique")
+        )
+        cells = cells[(cells.balls >= 15) & (cells.matches >= 3)].copy()
+        cells["rate"] = 100 * cells.raa / cells.balls
+        zone = "Insufficient joint sample"
+        if len(cells):
+            (length, line) = cells.rate.idxmin()
+            z = cells.loc[(length, line)]
+            zone = f"{length} · {line} ({int(z.balls)} balls, {int(z.matches)} matches, {z.rate:+.1f} RAA/100)"
 
-        # Top scoring zone
         zn = x.dropna(subset=["zone"]).groupby("zone", observed=True)["bat_runs"].sum()
         top_zone = f"{zn.idxmax()} ({100 * zn.max() / max(zn.sum(), 1):.0f}%)" if len(zn) and zn.sum() > 0 else "–"
 
@@ -137,9 +143,9 @@ if pick_bats:
             "RAA/100": round(100 * x.raa.sum() / len(x), 1),
             "Entry over": int(round(entry)) if pd.notna(entry) else None,
             "Best phase": best_ph, "Weak phase": weak_ph,
-            "Target with": weak_style,
-            "Target zone": f"{weak_len} · {weak_line}",
-            "Hot boundary zone": top_zone,
+            "Lowest style RAA/100": weak_style,
+            "Lowest observed joint RAA/100": zone,
+            "Top tagged run zone": top_zone,
         })
 
 # ---------------------------------------------------------------- Bowler summaries
@@ -161,7 +167,7 @@ if pick_bowls:
         lhb = nw[nw.bat_hand == "Left"]
         rhb_r = 100 * rhb.b_raa.sum() / len(rhb) if len(rhb) >= 20 else np.nan
         lhb_r = 100 * lhb.b_raa.sum() / len(lhb) if len(lhb) >= 20 else np.nan
-        vars_top = x.variation.dropna().value_counts().head(2).index.tolist()
+        vars_top = x.variation.dropna().value_counts().loc[lambda v: v > 0].head(2).index.tolist()
         bowl_rows.append({
             "Bowler": bo, "Style": style_s, "Balls": legal,
             "Econ": round(econ, 2),
@@ -173,7 +179,7 @@ if pick_bowls:
             "Death%": round(ph_share.get("Slog", 0.0), 0),
             "vs RHB RAA/100": round(rhb_r, 1) if pd.notna(rhb_r) else np.nan,
             "vs LHB RAA/100": round(lhb_r, 1) if pd.notna(lhb_r) else np.nan,
-            "Variations": ", ".join(vars_top) if vars_top else "Stock",
+            "Variations": ", ".join(vars_top) if vars_top else "Unrecorded",
         })
 
 bat_df = pd.DataFrame(bat_rows)
@@ -212,7 +218,8 @@ if not sc_df.empty and sc_df["RAA/100"].notna().any():
     st.altair_chart((rects + txt).properties(height=max(200, 38 * len(pick_bats))), width="stretch")
 
 if not bat_df.empty:
-    st.markdown("#### Batter-by-batter bowling & field plan")
+    st.markdown("#### Batter-by-batter scouting evidence")
+    st.caption("Line and length together, minimum 15 balls over three matches. Style is a separate split. Review footage before combining them.")
     N = st.column_config.NumberColumn
     st.dataframe(
         bat_df, hide_index=True, width="stretch",
@@ -257,7 +264,7 @@ th{{background:#f3f4f6;font-weight:700}} tr:nth-child(even) td{{background:#fafa
 </style></head><body>
 <h1>Match Scouting Pack: {escape(title_label)}</h1>
 <div class="sub">Seasons {yrs[0]}–{yrs[1]} · Leagues: {escape(', '.join(lg) if lg else 'All')} · Built from T20 Cricket Analytics</div>
-<h2>Batters — Bowling &amp; Field Plan</h2>
+<h2>Batters — Scouting evidence</h2><p>Line and length together, minimum 15 balls over three matches. Style is a separate split.</p>
 {_table_html(bat_df)}
 <h2>Bowlers — Phase Usage &amp; Splits</h2>
 {_table_html(bowl_df)}

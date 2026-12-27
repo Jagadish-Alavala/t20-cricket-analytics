@@ -1,0 +1,623 @@
+match_id,innings,seq,batter_id,raw_out_id,scoring,runs,kind,out_id,player,evidence
+00ee1da0-8282-4a63-bf62-585860e1466d,2,123,73384,73384,"1,W",1,run out,73384,Rahul Buddhi,Cricsheet 1546767
+00f23572-549c-4e55-aefe-a969cd3684d1,1,29,40126,40126,W,0,run out,40126,X Thalaivan Sargunam,Cricsheet 1157191
+0147b45f-da1c-454a-952e-c0a24466edd5,1,106,42651,25238,W,0,run out,25238,BJ McCarthy,Cricsheet 1291188
+0147b45f-da1c-454a-952e-c0a24466edd5,2,19,76189,76189,W,0,run out,76189,RM Scott,Cricsheet 1291188
+0166eed1-4f13-41d3-b9b6-647366bf24b6,1,12,12368,12368,0,0,retired hurt,,LMP Simmons,Cricsheet 1263164
+0260f93d-171c-4a2f-9daf-d66ddd627304,2,85,17999,20219,W,0,run out,20219,Virat Singh,Cricsheet 1205802
+026f9ca2-2a91-4d91-b751-516f3106e24c,2,94,24966,22694,W,0,run out,22694,NS Naik,Cricsheet 1244312
+028ae7cd-1285-4440-ab70-6dc20b5c3272,1,120,11320,18592,"1,W",1,run out,18592,Basil Thampi,Cricsheet 1205788
+028ae7cd-1285-4440-ab70-6dc20b5c3272,2,82,65733,24965,"1,W",1,run out,24965,Akshay Wadkar,Cricsheet 1205788
+052cae20-35aa-4b43-8c0c-fd99dd090d16,1,118,22947,65843,"4,W",4,false flag,,,Cricsheet 1205851 and same batter continued
+0576d07d-f445-4299-abc7-46ff519e1410,1,105,49521,49521,"1,W",1,run out,49521,Nakul Sharma,Cricsheet 1205751
+0630b6ba-2c51-4acb-9cf7-552384b7e94c,1,64,18288,15665,W,0,run out,15665,P Chopra,Cricsheet 1244351
+0630b6ba-2c51-4acb-9cf7-552384b7e94c,2,77,37006,37006,W,0,run out,37006,Chirag Gandhi,Cricsheet 1244351
+06473896-943a-4490-8cc6-51294d522262,1,112,69097,69097,W,0,run out,69097,Harsh Vikram Singh,Cricsheet 1333040
+06473896-943a-4490-8cc6-51294d522262,1,119,69816,56377,"1,W",1,run out,56377,Ashutosh Aman,Cricsheet 1333040
+06bfa473-fe90-466c-b251-9b6b8d6d7da7,2,100,13143,13143,"1,W",1,obstructing the field,13143,RA Jadeja,Cricsheet 1426299
+0752b92a-e0e7-462d-9569-b76d9da37acf,1,99,10925,20456,0,0,retired hurt,,KH Pandya,Cricsheet 1359537
+07e37809-bbb6-442b-bfbd-2b59aa9330ef,1,124,27217,27217,"1,W",1,run out,27217,M Mohammed,Cricsheet 1205753
+08499989-b9c8-4072-8313-864a6a924504,2,64,20735,20735,"1,W",1,run out,20735,Pallav Kumar Das,Cricsheet 1244347
+08499989-b9c8-4072-8313-864a6a924504,2,98,67165,67165,W,0,run out,67165,Rajjakuddin Ahmed,Cricsheet 1244347
+08499989-b9c8-4072-8313-864a6a924504,2,115,73911,25677,W,0,run out,25677,Pritam Das,Cricsheet 1244347
+091102ad-1d54-45ef-8b08-f1441dd69604,2,61,18050,18050,W,0,run out,18050,LV van Beek,Cricsheet 1415738
+0936c64f-1ecd-4338-8bfb-30ce31c1ab56,2,117,16093,69845,"1,W",1,retired out,69845,Tilak Varma,Cricsheet 1473453
+095391e6-53de-40f6-987f-28ce3009bf02,1,91,18579,17613,W,0,run out,17613,SV Samson,Cricsheet 1205806
+096110a6-37cd-432f-bf5c-e00df05205b2,1,60,11703,68771,W,0,run out,68771,Mughavi Wotsa,Cricsheet 1205758
+096110a6-37cd-432f-bf5c-e00df05205b2,1,112,22690,72277,"1,W",1,run out,72277,Nagaho Chishi,Cricsheet 1205758
+096110a6-37cd-432f-bf5c-e00df05205b2,1,123,68819,68819,W,0,run out,68819,Oren Ngullie,Cricsheet 1205758
+0aa2fbc2-515c-46cd-b284-6d9e6ec5512a,1,48,20455,70566,W,0,run out,70566,A Pratyush Kumar,Cricsheet 1157206
+0b9af68c-b2a3-4870-9bc2-8f679a7de639,1,81,65346,65346,"1,W",1,run out,65346,Abhishek Sharma,Cricsheet 1280276
+0b9af68c-b2a3-4870-9bc2-8f679a7de639,2,13,69519,69519,W,0,run out,69519,Hari Nishaanth,Cricsheet 1280276
+0c91fbc8-a3e8-4779-b6a9-142fa5689de5,1,14,34092,10490,"2,W",2,run out,10490,I Kaia,Cricsheet 1404393
+0d4c0f7c-5851-4445-aaa9-2c22d0c6109a,1,58,67439,67439,W,0,run out,67439,Rohit Rayudu,Cricsheet 1157190
+0d4c0f7c-5851-4445-aaa9-2c22d0c6109a,1,65,24659,20356,"1,W",1,run out,20356,PA Reddy,Cricsheet 1157190
+0d5000db-e4f6-4368-8692-f300c2da3e84,1,56,33224,33224,"1,W",1,run out,33224,Dhruv Raval,Cricsheet 1157094
+0d5000db-e4f6-4368-8692-f300c2da3e84,1,112,23763,23763,W,0,run out,23763,Roosh Kalaria,Cricsheet 1157094
+0d5000db-e4f6-4368-8692-f300c2da3e84,2,92,67647,16778,W,0,run out,16778,Punit Bisht,Cricsheet 1157094
+0e2925e3-993a-423f-ae71-09fda38cd254,2,57,17613,,"1,W",1,run out,16936,KK Nair,Cricsheet 1082611
+0f264b8b-ef69-4e74-9283-394631ea0c0c,1,78,12376,12376,1,1,retired hurt,,Kieron Pollard,https://www.thedailystar.net/sports/cricket/news/fizz-removes-dangerman-lewis-2209301
+1103c89c-d653-451f-b30c-b8e2e7fc88b3,1,71,14615,14615,W,0,run out,14615,KD Karthik,Cricsheet 1205716
+1103c89c-d653-451f-b30c-b8e2e7fc88b3,1,78,14626,,1,1,retired hurt,,B Aparajith,Cricsheet 1205716
+138fbce7-dd48-4147-8f21-9d446f43840a,1,122,44044,44044,W,0,run out,44044,TU Deshpande,Cricsheet 1157115
+138fbce7-dd48-4147-8f21-9d446f43840a,2,94,14032,14028,W,0,run out,14028,MS Gony,Cricsheet 1157115
+13a60e76-38c9-45e2-beb0-5e0ab5a26473,2,1,11180,,1,1,retired hurt,,PR Stirling,Cricsheet 1512732
+1493ba6b-17f3-4a39-ac56-950ebb25d42c,1,123,27214,27217,W,0,run out,27217,M Mohammed,Cricsheet 1205735
+1493ba6b-17f3-4a39-ac56-950ebb25d42c,2,109,26864,27090,W,0,run out,27090,AR Lamba,Cricsheet 1205735
+1516f794-3a7d-4a3d-bb58-1d8892904eb1,1,3,18000,26182,W,0,run out,26182,Chaitanya Bishnoi,Cricsheet 1205849
+15ee3029-e238-49a9-8a51-06aee115f6c4,2,49,25511,25511,"1,W",1,run out,25511,Jiwanjot Singh,Cricsheet 1332999
+17675e5f-fa79-4761-a7e5-dacdac2445ff,2,58,16964,,1,1,retired hurt,,P Dogra,Cricsheet 1244375
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,111,12101,15460,0,0,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,112,15460,15460,1ᵇ,1,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,113,12101,15460,1,1,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,115,20318,15460,1,1,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,116,15460,15460,2,2,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,117,15460,15460,6,6,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,118,20318,15460,0,0,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,119,20318,15460,1,1,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,120,15460,15460,0,0,false flag,,,Cricsheet 548327
+17a78106-a1a1-457a-9b56-fb23ad1d7ec9,1,121,15460,15460,2,2,false flag,,,Cricsheet 548327
+183898e9-f923-4654-ab69-3e412e0a3796,1,67,72255,68657,W,0,run out,68657,Jayanta Sagatpam,Cricsheet 1244400
+183898e9-f923-4654-ab69-3e412e0a3796,1,112,73979,73979,W,0,run out,73979,Nongthombam Denin,Cricsheet 1244400
+19264d85-89df-46ea-954c-26c2bd4ec045,1,95,83782,83782,W,0,run out,83782,VY Sharma,Cricsheet 1546775
+19264d85-89df-46ea-954c-26c2bd4ec045,1,122,70433,90896,"1,W",1,run out,90896,Brijesh Sharma,Cricsheet 1546775
+19513ec5-17e0-4f66-81bb-4a2c7a8109f8,1,117,38881,18581,"1,W",1,run out,18581,Mohammed Azharuddeen,Cricsheet 1157142
+19513ec5-17e0-4f66-81bb-4a2c7a8109f8,1,118,67621,38881,W,0,run out,38881,Vinoop Manoharan,Cricsheet 1157142
+1a26d1fe-618b-44f8-8cd1-319b104d58b1,1,127,66903,69729,"2,W",2,run out,69729,Mohammad Ghazanfar,Cricsheet 1328849
+1c6ac932-5b07-4c0b-a675-0e1a90cd2607,1,16,23223,68642,W,0,run out,68642,Sedezhalie Rupero,Cricsheet 1280233
+1c6ac932-5b07-4c0b-a675-0e1a90cd2607,1,130,23226,23226,"1,W",1,run out,23226,Chetan Bist,Cricsheet 1280233
+1c6ac932-5b07-4c0b-a675-0e1a90cd2607,1,131,73947,72277,W,0,run out,72277,Nagaho Chishi,Cricsheet 1280233
+1c6ac932-5b07-4c0b-a675-0e1a90cd2607,2,104,20033,20033,W,0,run out,20033,JM Sharma,Cricsheet 1280233
+1ceeb69a-1390-4c1d-a5cf-df28096f3f22,1,124,73972,73972,"1,W",1,run out,73972,Rakshan Readdi,Cricsheet 1546671
+1e0faa33-5c36-4e22-a85f-968b8a90d3da,1,124,11184,11184,"1,W",1,run out,11184,GH Dockrell,Cricsheet 1519137
+1e268f3f-fb1a-4602-8d51-5a610a8cb514,1,65,14329,14329,4,4,retired hurt,,KS Williamson,Cricsheet 1388217
+1ffe7fee-cdfa-4f53-bcff-abe869838bf7,1,30,56474,,1ⁿᵇ,1,retired hurt,,Babul Kumar,Cricsheet 1280283
+1ffe7fee-cdfa-4f53-bcff-abe869838bf7,1,85,69816,34927,W,0,run out,34927,Pratyush Singh,Cricsheet 1280283
+206fc875-fbdc-4e75-9e76-82ff41a95c1c,1,118,106856,106856,"1,W",1,run out,106856,SR Biswal,Cricsheet 1546785
+206fc875-fbdc-4e75-9e76-82ff41a95c1c,2,103,73384,73384,W,0,run out,73384,Rahul Buddhi,Cricsheet 1546785
+2108cbaa-6bd0-42b7-9403-3b6a4d2b8983,1,18,68845,68845,"1,W",1,run out,68845,Lalhmangaiha,Cricsheet 1280216
+21d743ed-cc22-4ee1-9072-afa81d81c88d,1,125,22945,40980,W,0,run out,40980,Upendra Yadav,Cricsheet 1157192
+23063597-74f5-41a2-bec2-31d99fa31e26,1,121,69768,69768,"1,W",1,run out,69768,Mohit Ahlawat,Cricsheet 1157107
+23063597-74f5-41a2-bec2-31d99fa31e26,2,116,69124,69124,W,0,run out,69124,Girish Rauturi,Cricsheet 1157107
+23207335-0fff-445a-9318-a5e33b59250c,2,119,52964,52964,W,0,run out,52964,MP Kuhnemann,Cricsheet 1512737
+23b3f642-3abf-4b44-a176-0664a84e32a4,1,101,72337,69736,W,0,run out,69736,Vikrant Rajput,Cricsheet 1244382
+23b3f642-3abf-4b44-a176-0664a84e32a4,1,117,65842,72318,"1,W",1,run out,72318,Dinesh Mor,Cricsheet 1244382
+23efbe75-fa3e-4fb8-9a8f-f14b5550cefc,2,54,68586,13145,W,0,run out,13145,T Kohli,Cricsheet 1157154
+24430ed7-afcf-4f7c-ba90-8d3db431144d,2,39,65740,20737,W,0,run out,20737,Mrunal Devdhar,Cricsheet 1157148
+24e8062a-df0e-4238-b3b3-ed66abcdb882,2,104,64377,78758,"1,W",1,run out,78758,RS Ghosh,Cricsheet 1546724
+2534bd28-749e-4223-9afe-6e8d79ad48c5,1,112,39561,39561,W,0,run out,39561,Samarth Singh,Cricsheet 1157175
+2534bd28-749e-4223-9afe-6e8d79ad48c5,2,1,18345,18339,W,0,run out,18339,Ravi Chauhan,Cricsheet 1157175
+256bf064-69d1-49e7-b1a7-200263ba70ff,1,1,18343,18343,W,0,run out,18343,Aanshul Gupta,Cricsheet 1280258
+25801285-d72b-4016-9503-0995639440aa,2,55,68608,68608,W,0,run out,68608,Kamsha Yangfo,Cricsheet 1157171
+25801285-d72b-4016-9503-0995639440aa,2,94,36976,68589,W,0,run out,68589,Techi Doria,Cricsheet 1157171
+2598f6f5-cebc-4888-9127-4bc39abd7b9a,2,100,106840,80524,W,0,run out,80524,R Goyal,Cricsheet 1546779
+2598f6f5-cebc-4888-9127-4bc39abd7b9a,2,118,75675,75675,W,0,run out,75675,Vijai Raja,Cricsheet 1546779
+26d154f8-e198-41d8-bb61-24ac323ee5f9,2,124,19038,19038,W,0,run out,19038,TL Chatara,Cricsheet 1273271
+27342b82-c77a-47a0-bf92-5026fe920622,2,77,76252,,4,4,retired hurt,,BRM Taylor,Cricsheet 1512726
+2771c03d-bbe8-4cba-ac56-f6e853772cf2,1,28,21033,,W,0,caught,21033,TM Head,Cricsheet 1082621
+28008100-64c4-42e9-b2a0-74a7f96648eb,1,123,56377,75647,"1,W",1,run out,75647,Hrishi Raj,Cricsheet 1280246
+28f945f3-ec25-43ee-a295-d61949a1b5e7,1,118,65341,65341,W,0,run out,65341,PK Garg,Cricsheet 1280211
+29993cc1-2175-4df0-a330-a7dc15042bfb,1,122,67165,67165,W,0,run out,67165,Rajjakuddin Ahmed,Cricsheet 1244385
+29993cc1-2175-4df0-a330-a7dc15042bfb,2,107,70422,70422,W,0,run out,70422,Sarbeswar Mohanty,Cricsheet 1244385
+2a26255a-2b91-458c-84d0-2b9e74d36869,1,116,24965,24965,W,0,run out,24965,Akshay Wadkar,Cricsheet 1333050
+2a476615-599f-4e41-be79-05ed5be19c54,1,122,27089,73922,W,0,run out,73922,Bhanu Pania,Cricsheet 1280259
+2b104535-15d7-434e-981f-1c882cc08013,2,85,26185,50536,"1,W",1,run out,50536,R Tewatia,Cricsheet 1205857
+2c66653e-4658-4d32-b4ed-e6cf4b63c3cb,1,40,29332,29332,W,0,run out,29332,Parth Sahani,Cricsheet 1244353
+2c66653e-4658-4d32-b4ed-e6cf4b63c3cb,1,127,27052,27052,"1,W",1,run out,27052,Mihir Hirwani,Cricsheet 1244353
+2c66653e-4658-4d32-b4ed-e6cf4b63c3cb,2,62,73957,56062,W,0,run out,56062,Siddhesh Wath,Cricsheet 1244353
+2c9b60d4-183a-4c57-b7d2-5bb692a59c8e,1,124,70420,70420,"1,W",1,run out,70420,Himanshu Bisht,Cricsheet 1205742
+2c9b60d4-183a-4c57-b7d2-5bb692a59c8e,2,94,15270,18339,W,0,run out,18339,Ravi Chauhan,Cricsheet 1205742
+2d10135e-cb4d-4ae9-aee8-b3d2c2716b24,2,61,78755,73547,W,0,run out,73547,Ramachandran Ragupathy,Cricsheet 1332938
+2dfd3f7d-07b8-448c-b80d-92d1a1e26475,1,72,53018,53018,W,0,run out,53018,Vishal Kushwah,Cricsheet 1280201
+2f7630ae-c2da-494f-b921-67c355ca7a66,2,99,70433,,W,0,run out,72710,Yudhvir Singh,Cricsheet 1383488
+2f7630ae-c2da-494f-b921-67c355ca7a66,2,107,68859,68859,W,0,run out,68859,Rasikh Salam,Cricsheet 1383488
+2fa93b2e-f664-4f67-98ec-771f73372a0f,1,57,72255,74065,W,0,run out,74065,U Khwairakpam,Cricsheet 1546734
+2fa93b2e-f664-4f67-98ec-771f73372a0f,1,113,102803,68577,"2,W",2,run out,68577,P Prafullomani,Cricsheet 1546734
+2fa93b2e-f664-4f67-98ec-771f73372a0f,1,124,73939,68672,"2,W",2,run out,68672,Sultan Karim,Cricsheet 1546734
+304a8145-0feb-447c-8957-3ebec60edce3,1,122,23229,23229,"1,W",1,run out,23229,Ashish Yadav,Cricsheet 1175027
+30bb1272-638a-4adc-bbaf-6e3c1aae179a,2,100,68618,72806,"1,W",1,run out,72806,Rajesh Singh,Cricsheet 1205733
+30f93bdb-3ad5-4946-b3ad-4be3ad9ac45a,1,100,34331,34331,"1,W",1,run out,34331,Shashank Singh,Cricsheet 1205754
+324b2007-8f3e-44c7-86e3-964cbc94acf4,1,84,87904,87904,W,0,run out,87904,Tripuresh Singh,Cricsheet 1546764
+324b2007-8f3e-44c7-86e3-964cbc94acf4,1,91,68769,68769,"1,W",1,run out,68769,K Kartikeya,Cricsheet 1546764
+34ef77af-71e6-4183-a0ce-9774eacbc9ea,1,126,20459,20459,"1,W",1,run out,20459,Vishnu Solanki,Cricsheet 1205805
+364a9b74-e0d6-4dcd-880f-6089ce181ea6,1,14,18003,18003,W,0,run out,18003,GA Singh,Cricsheet 1244403
+364a9b74-e0d6-4dcd-880f-6089ce181ea6,1,115,70421,50536,"1,W",1,run out,50536,R Tewatia,Cricsheet 1244403
+364a9b74-e0d6-4dcd-880f-6089ce181ea6,1,120,70421,18008,"1,W",1,run out,18008,RP Sharma,Cricsheet 1244403
+365255f1-2f8f-4802-be7e-334ace9b03af,2,39,18344,41417,W,0,run out,41417,Ajay Mandal,Cricsheet 1244313
+3790c275-8d6c-4f99-bb29-fee8fe424fe2,1,111,49311,14023,"1,W",1,run out,14023,Bipul Sharma,Cricsheet 1205763
+37c504ad-be71-4c13-928d-76fb29c0b924,1,121,38832,38832,"1,W",1,run out,38832,Anmolpreet Singh,Cricsheet 1383568
+38e74c86-a76c-4e42-8083-27b2d622af1b,2,1,70427,70427,0,0,retired hurt,,Manoj Ingale,https://www.bcci.tv/matches/213381/More
+398e440c-8a1e-46ed-8507-44483fa251da,1,52,72257,72257,W,0,run out,72257,Johnson Singh,Cricsheet 1205797
+398e440c-8a1e-46ed-8507-44483fa251da,2,25,20226,14166,W,0,run out,14166,M Vijay,Cricsheet 1205797
+3a366775-9583-4774-89bc-00851c44017d,1,122,73942,75678,W,0,run out,75678,Akash Luitel,Cricsheet 1280232
+3a366775-9583-4774-89bc-00851c44017d,2,32,75679,75679,W,0,run out,75679,Kishan Lyngdoh,Cricsheet 1280232
+3a94c3a2-b8c9-4079-8ed5-3b2700b7423f,2,51,12678,45981,W,0,run out,45981,Samarth Vyas,Cricsheet 1333005
+3aba7236-7296-4dad-b44f-44b138d5e28c,2,112,56634,56634,W,0,run out,56634,Writtick Chatterjee,Cricsheet 1244367
+3be5c4eb-8a51-47a2-869a-34b52b13c169,1,66,15310,,"1,W",1,run out,69065,SS Ghosh,Cricsheet 1383487
+3c086a35-e71d-4c6f-af2c-07b50168ed91,1,95,68721,70493,W,0,run out,70493,Suheh Hussain,Cricsheet 1157153
+3c61f4cb-31ef-470c-949a-906b9e4f1562,1,12,70433,70433,"1,W",1,run out,70433,Abdul Samad,Cricsheet 1157125
+3c61f4cb-31ef-470c-949a-906b9e4f1562,2,18,44191,11661,W,0,run out,11661,UBT Chand,Cricsheet 1157125
+3c61f4cb-31ef-470c-949a-906b9e4f1562,2,63,66837,23460,W,0,run out,23460,N Rana,Cricsheet 1157125
+3d41781f-82a7-4ef9-b582-d0dea51d2a15,1,93,70412,70412,W,0,run out,70412,Parvez Ahmed,Cricsheet 1157136
+3d41781f-82a7-4ef9-b582-d0dea51d2a15,1,118,68594,68778,W,0,run out,68778,Lalrempuia,Cricsheet 1157136
+3d9a75a8-5250-472c-9300-3a084aed7683,1,76,26182,,4,4,retired hurt,,Chaitanya Bishnoi,Cricsheet 1157170
+3e2b3177-edd2-4d0a-abaf-5835801b26c3,1,108,23226,23226,1,1,retired hurt,,Chetan Bist,Cricsheet 1244381
+3e2b3177-edd2-4d0a-abaf-5835801b26c3,1,121,73940,73940,"1,W",1,run out,73940,Hem Chetri,Cricsheet 1244381
+3e2b3177-edd2-4d0a-abaf-5835801b26c3,2,1,24153,24153,"1,W",1,false flag,,,Cricsheet 1244381 and same batter continued
+3e2b3177-edd2-4d0a-abaf-5835801b26c3,2,103,70412,72260,W,0,run out,72260,Sumit Lama,Cricsheet 1244381
+3ed08629-6bba-4d2d-8459-cbe8ee2f2cb6,2,99,68578,68578,2ʷᵈ,2,false flag,,,Cricsheet 1205725 and same batter continued
+3f9d6e57-99ec-4398-8ef6-4d6667a72ccc,1,19,18575,18575,W,0,run out,18575,Rohan Prem,Cricsheet 1157092
+3f9d6e57-99ec-4398-8ef6-4d6667a72ccc,1,65,18579,65704,"1,W",1,run out,65704,Daryl Ferrario,Cricsheet 1157092
+3f9d6e57-99ec-4398-8ef6-4d6667a72ccc,2,117,18577,68567,"1,W",1,run out,68567,Homendro Kabrambam,Cricsheet 1157092
+3fc5dcd8-25fd-4da1-a5f1-246df813522d,1,120,16964,16964,"1,W",1,run out,16964,P Dogra,Cricsheet 1157105
+3fc5dcd8-25fd-4da1-a5f1-246df813522d,2,118,29433,29433,W,0,run out,29433,CV Milind,Cricsheet 1157105
+40128a5d-28ff-4d36-8f7a-dd534df52986,1,86,34170,34170,W,0,run out,34170,VR Iyer,Cricsheet 1205728
+405943e2-d950-443f-822d-30cf7f08df99,2,62,20617,20222,W,0,run out,20222,MK Lomror,Cricsheet 1157147
+40e40ad0-974b-440c-8159-0a687ac8893a,1,86,20028,20028,W,0,run out,20028,Darshan Misal,Cricsheet 1157133
+4171ab8f-b6de-44f6-a9fc-7d55f97e8f2f,1,53,70469,69816,W,0,run out,69816,Mangal Mahrour,Cricsheet 1157130
+4171ab8f-b6de-44f6-a9fc-7d55f97e8f2f,1,110,26123,69095,W,0,run out,69095,Vivek Kumar,Cricsheet 1157130
+4171ab8f-b6de-44f6-a9fc-7d55f97e8f2f,1,127,56377,56377,"1,W",1,run out,56377,Ashutosh Aman,Cricsheet 1157130
+42f7ae30-2c9a-45b5-8a49-d64edb3ca5ae,1,34,65740,27523,W,0,run out,27523,Prashant Awasthi,Cricsheet 1175037
+42f7ae30-2c9a-45b5-8a49-d64edb3ca5ae,1,90,16970,16970,W,0,run out,16970,AG Paunikar,Cricsheet 1175037
+4315f088-7929-4c2b-9045-2e243a9e5a2d,1,12,15264,15264,1ˡᵇ,1,retired hurt,,AT Rayudu,Cricsheet 1254104
+4398c85c-62c3-498e-af19-d87d2a3dbba2,1,3,11702,11702,W,0,run out,11702,PA Patel,Cricsheet 1175043
+447901e6-333d-464a-a1e3-9a09f04e9702,1,55,14165,73912,W,0,run out,73912,KS Sharma,Cricsheet 1244327
+447901e6-333d-464a-a1e3-9a09f04e9702,1,122,12690,67811,"1,W",1,run out,67811,Shanu Saini,Cricsheet 1244327
+447901e6-333d-464a-a1e3-9a09f04e9702,2,22,65740,65740,W,0,run out,65740,Pratham Singh,Cricsheet 1244327
+45f9f184-abfc-4219-90bd-ab81ab40962d,2,106,72680,72680,W,0,run out,72680,Nitesh Sedai,Cricsheet 1280234
+4676005c-fe3a-46c1-804a-a76156cbaf8c,1,123,14019,14019,1ˡᵇ,1,retired hurt,,Harbhajan Singh,Cricsheet 729309
+467f7614-d9cd-4b0d-8abe-5615404634fe,1,118,67790,25514,W,0,run out,25514,HP Patel,Cricsheet 1280227
+470d5336-0caf-47ed-8d1f-fe42a642c9c3,1,45,49903,49903,W,0,run out,49903,Shubham Chaubey,Cricsheet 1205743
+48c00a98-4f09-4f6b-bd0d-7cb15f3d88dc,1,11,20727,20735,"1,W",1,run out,20735,Pallav Kumar Das,Cricsheet 1157168
+48c4eec3-a906-45c3-aa25-808beb1a6447,2,100,15270,,W,0,run out,18345,Nakul Verma,Cricsheet 1244391
+48c5bb6c-24e6-4f60-aff5-08ed35ab9ae6,2,3,18337,67642,W,0,run out,67642,Shashank Chandrakar,Cricsheet 1205809
+48c5bb6c-24e6-4f60-aff5-08ed35ab9ae6,2,75,17867,34331,W,0,run out,34331,Shashank Singh,Cricsheet 1205809
+48d22bbd-7671-4af9-b94f-072f693e944d,1,33,18591,18579,1,1,retired hurt,,Sachin Baby,https://www.hindustantimes.com/cricket/live-full-scorecard-ker-vs-mum-sma-trophy-2024-match-63-kerala-vs-mumbai-t20-klmu11292024248104
+49991776-42f3-467b-9169-dcf44250a991,1,106,23229,23229,"1,W",1,run out,23229,Ashish Yadav,Cricsheet 1175031
+49991776-42f3-467b-9169-dcf44250a991,1,122,16970,65842,"1,W",1,run out,65842,Harsh Tyagi,Cricsheet 1175031
+49991776-42f3-467b-9169-dcf44250a991,2,34,17999,20227,W,0,run out,20227,Ishan Kishan,Cricsheet 1175031
+49991776-42f3-467b-9169-dcf44250a991,2,93,20219,17411,"1,W",1,run out,17411,SS Tiwary,Cricsheet 1175031
+49b2dcb6-69e2-4cdc-bf25-9b5b8dd7d825,1,30,25508,11702,W,0,run out,11702,PA Patel,Cricsheet 1157196
+49b2dcb6-69e2-4cdc-bf25-9b5b8dd7d825,1,122,37006,37006,"1,W",1,run out,37006,Chirag Gandhi,Cricsheet 1157196
+49b2dcb6-69e2-4cdc-bf25-9b5b8dd7d825,2,73,12929,12929,"1,W",1,run out,12929,RL Jangid,Cricsheet 1157196
+49f72b1f-3462-486b-b8c8-f15e30736cad,2,57,11652,20455,W,0,run out,20455,KH Devdhar,Cricsheet 1205848
+4a63f767-0ddf-4689-bdf8-b8df5fca1331,1,75,26182,26182,W,0,run out,26182,Chaitanya Bishnoi,Cricsheet 1205861
+4aedfdc2-0b63-4555-8091-8b6508d5b025,1,5,24153,24153,W,0,run out,24153,Pratik Desai,Cricsheet 1244324
+4b05ba69-09b2-4e77-bc4d-e046690c3626,1,95,20222,70443,W,0,run out,70443,Suraj Ahuja,Cricsheet 1280263
+4b05ba69-09b2-4e77-bc4d-e046690c3626,1,128,70430,26864,W,0,run out,26864,Tanveer Ul-Haq,Cricsheet 1280263
+4b368142-d8d4-492d-ae5a-0783299ad708,2,120,38832,38832,W,0,run out,38832,Anmolpreet Singh,Cricsheet 1205791
+4c7c7326-2eb0-41e8-8198-9b16b03a9514,2,120,30625,27765,"1,W",1,run out,27765,SN Thakur,Cricsheet 1205792
+4cc01f02-8296-4b38-9ac7-fe73d23c167c,1,118,42842,42842,"1,W",1,run out,42842,Chirag Suri,Cricsheet 1328850
+4cc01f02-8296-4b38-9ac7-fe73d23c167c,1,129,72960,72960,W,0,run out,72960,Basil Hameed,Cricsheet 1328850
+4cc01f02-8296-4b38-9ac7-fe73d23c167c,2,99,17983,17983,W,0,run out,17983,MNM Aslam,Cricsheet 1328850
+4cc01f02-8296-4b38-9ac7-fe73d23c167c,2,121,78310,73581,W,0,run out,73581,Sayed Monib,Cricsheet 1328850
+4d4e643c-829e-4ad6-9f64-5b5d0962c1ad,1,49,24965,68291,W,0,run out,68291,Atharva Taide,Cricsheet 1280291
+4f0fb339-be99-4849-a08f-40697964c3b0,1,120,12922,65344,"1,W",1,run out,65344,Yash Thakur,Cricsheet 1157180
+4f0fb339-be99-4849-a08f-40697964c3b0,2,103,28710,14166,W,0,run out,14166,M Vijay,Cricsheet 1157180
+4f0fb339-be99-4849-a08f-40697964c3b0,2,115,28710,14164,W,0,run out,14164,R Ashwin,Cricsheet 1157180
+512c2a35-b3b3-414f-837d-a3c62b1dbbe5,1,83,20459,67129,W,0,run out,67129,Mitesh Patel,Cricsheet 1332950
+519220aa-0cfb-4f12-8b32-3e6f022be1c7,1,119,18288,,"1,W",1,run out,38314,Pankaj Jaswal,Cricsheet 1333053
+52a5f3f5-a1b9-4eb4-a38e-7e9f03a1f3e8,1,90,32159,32159,W,0,run out,32159,Nikhil Gangta,Cricsheet 1280280
+5327c638-82fd-4c10-87bb-62d97381b276,2,78,16778,73973,W,0,run out,73973,Rohit Shah,Cricsheet 1244398
+53dd978e-30b9-4130-975a-eaa0132ac51e,1,117,36999,,"1,W",1,retired out,65783,R Sai Kishore,Cricsheet 1383541
+544eb254-f10d-4e1b-bf60-e6e0ac1aaacc,1,97,56377,56377,"1,W",1,run out,56377,Ashutosh Aman,Cricsheet 1157113
+5512c925-325f-43d9-8549-ce44958018d9,1,35,68628,68628,W,0,run out,68628,Myendung Singpho,Cricsheet 1205736
+5512c925-325f-43d9-8549-ce44958018d9,1,41,72266,68721,"1,W",1,run out,68721,Song Tacho,Cricsheet 1205736
+5512c925-325f-43d9-8549-ce44958018d9,1,42,72266,72266,W,0,run out,72266,Shashwat Kohli,Cricsheet 1205736
+5551c5dd-fdf7-4ca1-b7e3-75e42c7513dd,2,105,24864,,1,1,retired out,24864,RL Chase,Cricsheet 1472527
+55737a00-e53f-41b0-9e78-36c3a1aff79f,2,85,75681,75681,W,0,run out,75681,Joseph Lalthankhuma,Cricsheet 1280235
+55737a00-e53f-41b0-9e78-36c3a1aff79f,2,103,68779,68779,"1,W",1,false flag,,,Cricsheet 1280235 and same batter continued
+55930d14-377b-456b-bbf6-a12ef3d98234,1,72,18577,68650,W,0,run out,68650,Ashish Thapa,Cricsheet 1205767
+55e4e3d2-62c5-4bf9-a0c5-40321e595f8f,1,21,15310,15310,W,0,run out,15310,Ganesh Satish,Cricsheet 1175044
+55e4e3d2-62c5-4bf9-a0c5-40321e595f8f,1,56,12930,68291,"1,W",1,run out,68291,Atharva Taide,Cricsheet 1175044
+55e4e3d2-62c5-4bf9-a0c5-40321e595f8f,1,119,12930,12929,"1,W",1,run out,12929,RL Jangid,Cricsheet 1175044
+56d53338-03c8-40d3-b302-eb426120469a,1,3,20735,73911,W,0,run out,73911,Denish Das,Cricsheet 1280207
+56d53338-03c8-40d3-b302-eb426120469a,1,90,20733,67284,W,0,run out,67284,Abhishek Thakuri,Cricsheet 1280207
+575cd041-3995-49d0-93f5-609885fd447a,2,38,17530,25880,"1,W",1,retired out,25880,N Davin,Cricsheet 1415734
+57e156d0-b795-4a5a-888a-304c084f53e4,1,122,66337,66337,"1,W",1,run out,66337,FJ Klaassen,Cricsheet 1188380
+57e156d0-b795-4a5a-888a-304c084f53e4,2,124,19038,19038,W,0,run out,19038,TL Chatara,Cricsheet 1188380
+58d8cb57-a21f-420a-b171-ffc0db87795a,1,4,14166,69519,W,0,run out,69519,Hari Nishaanth,Cricsheet 1157164
+58d8cb57-a21f-420a-b171-ffc0db87795a,1,51,27212,27212,W,0,run out,27212,B Indrajith,Cricsheet 1157164
+58d8cb57-a21f-420a-b171-ffc0db87795a,1,118,14166,14166,"1,W",1,run out,14166,M Vijay,Cricsheet 1157164
+5963a41e-fa0c-4577-a462-55e00ec2f0dc,1,99,11652,20729,W,0,run out,20729,Swapnil Singh,Cricsheet 1157121
+5963a41e-fa0c-4577-a462-55e00ec2f0dc,2,38,68695,68695,W,0,run out,68695,Karanveer Kaushal,Cricsheet 1157121
+5a47c7c2-e09e-43a2-8b3a-ef00744dc386,1,103,18587,18587,W,0,run out,18587,Manisankar Murasingh,Cricsheet 1244326
+5adddbd9-cc97-41cc-bb03-21b4c028c6e3,2,111,17526,,4,4,retired out,17526,ZE Green,Cricsheet 1512744
+5b98f900-cd70-4ddf-b2bf-f904bbaf38ab,1,119,10806,,W,0,run out,11449,AB Dinda,Cricsheet 548319
+5b98f900-cd70-4ddf-b2bf-f904bbaf38ab,2,1,29552,,W,0,bowled,29552,PC Valthaty,Cricsheet 548319
+5c87ddfa-861a-49cb-bedd-3164ad331c5b,2,32,71456,69049,W,0,run out,69049,Madhav Kaushik,Cricsheet 1244307
+5c8a4b32-f01c-4172-a8cf-806c8aad23a6,1,86,68296,,W,0,run out,54303,Himmat Singh,Cricsheet 1383566
+5c8a4b32-f01c-4172-a8cf-806c8aad23a6,1,127,82905,82905,"1,W",1,run out,82905,Dev Lakra,Cricsheet 1383566
+5d0d70ca-4604-4f95-bf04-d022822796df,1,121,16790,32814,W,0,run out,32814,Suboth Bhati,Cricsheet 1175033
+5d0d70ca-4604-4f95-bf04-d022822796df,2,33,16946,67675,"1,W",1,run out,67675,BR Sharath,Cricsheet 1175033
+5d32dd93-2247-4a1c-90f8-bbd32794be29,1,64,11707,12745,0,0,retired hurt,,PBB Rajapaksa,Cricsheet 1359482
+5e0888ed-9798-42ba-9357-38501073915a,1,124,68652,68691,W,0,run out,68691,Rajesh Mohanty,Cricsheet 1157205
+5f1fb93c-31a7-49c2-86ac-3d400ac340d6,1,2,69052,67680,W,0,run out,67680,Mahmudul Hasan Joy,Cricsheet 1399116
+5f315c36-64d5-4018-b1e1-1d0d6882ee04,2,63,27212,27212,"1,W",1,run out,27212,B Indrajith,Cricsheet 1157095
+5f9eb4bc-2dc9-4d1d-b00e-7c42c496702a,2,7,14329,11707,0,0,retired hurt,,S Dhawan,Cricsheet 1136576
+5fd112d9-6a95-4b7b-a616-0f78fccdc87e,1,112,16930,30275,"1,W",1,run out,30275,Fabid Ahmed,Cricsheet 1205757
+5fd112d9-6a95-4b7b-a616-0f78fccdc87e,2,102,72700,72700,"1,W",1,run out,72700,Reuben Lalhruaizela,Cricsheet 1205757
+5ffe3b1b-bff3-4f9a-ae98-4ee1ec8984cf,2,102,87912,87912,W,0,run out,87912,CS Dhindsa,Cricsheet 1546659
+607d21e2-a510-444a-bd43-16c99b4c865e,1,116,14164,14164,1,1,retired out,14164,R Ashwin,Cricsheet 1304066
+6119f716-49e2-4f20-9efc-6a7201754849,1,47,72389,18589,"1,W",1,run out,18589,BB Ghosh,Cricsheet 1244308
+62516927-c265-499d-b3fd-73875f0ec6ca,1,39,20459,73922,W,0,run out,73922,Bhanu Pania,Cricsheet 1244407
+62516927-c265-499d-b3fd-73875f0ec6ca,1,124,20459,20459,"1,W",1,run out,20459,Vishnu Solanki,Cricsheet 1244407
+6295ab5f-dec2-4556-9fa6-bdee69a334de,1,42,29892,29892,"1,W",1,run out,29892,Abhimanyu Rana,Cricsheet 1244402
+6295ab5f-dec2-4556-9fa6-bdee69a334de,1,119,18288,,"1,W",1,run out,73948,Digvijay Rangi,Cricsheet 1244402
+62b6d9e6-e09a-4fa9-bf26-f72d53165c71,1,47,29257,68314,W,0,run out,68314,YBK Jaiswal,Cricsheet 1280240
+6361bdd2-2783-4b7b-8808-990bd30e29ff,1,123,68859,68859,"1,W",1,run out,68859,Rasikh Salam,Cricsheet 1157109
+63ccbb07-73cd-412d-822d-e77c46f0a21c,1,90,70414,70414,"1,W",1,run out,70414,N A Sharma,Cricsheet 1244333
+63ccbb07-73cd-412d-822d-e77c46f0a21c,2,81,20455,73922,W,0,run out,73922,Bhanu Pania,Cricsheet 1244333
+6510b8ad-4512-4ed9-b1c8-164edb1db951,1,8,20455,20454,W,0,run out,20454,Aditya Waghmode,Cricsheet 1205724
+6510b8ad-4512-4ed9-b1c8-164edb1db951,1,120,20739,20739,W,0,run out,20739,RT Arothe,Cricsheet 1205724
+658cc89a-6571-4a01-ab7c-ab773eb76a6b,1,124,12693,58377,W,0,run out,58377,R Shepherd,Cricsheet 1448347
+66367660-772f-4917-8d82-237435e5f471,2,85,24399,24399,1,1,retired hurt,,E Lewis,Cricsheet 1263165
+6681b2de-deb1-4b48-909c-d4ae37f886c9,2,127,39015,39015,"1,W",1,run out,39015,Eknath Kerkar,Cricsheet 1244317
+66c7ec80-7d38-4cf3-9521-9cd668276d8b,1,126,18288,18288,"1,W",1,run out,18288,R Dhawan,Cricsheet 1205755
+66c7ec80-7d38-4cf3-9521-9cd668276d8b,2,66,65469,65469,W,0,run out,65469,Ravi Teja,Cricsheet 1205755
+68c9c915-7a76-46cc-acc4-0ae24436ff8f,1,125,68583,68583,"1,W",1,run out,68583,Imliwati Lemtur,Cricsheet 1157093
+68e4d369-e10a-45ef-850f-39b6a407390c,1,12,73947,73947,W,0,run out,73947,Joshua Ozukum,Cricsheet 1280289
+68e4d369-e10a-45ef-850f-39b6a407390c,1,76,28084,73940,W,0,run out,73940,Hem Chetri,Cricsheet 1280289
+68e4d369-e10a-45ef-850f-39b6a407390c,1,100,17699,17699,W,0,run out,17699,AN Ahmed,Cricsheet 1280289
+68f509bb-ed77-4de0-8350-5933f7f6d833,1,105,48360,48360,W,0,run out,48360,Jatin Wadhwan,Cricsheet 1205784
+690741d0-7cbf-46f9-b0fd-e1cf8dfae385,1,97,73983,65842,W,0,run out,65842,Harsh Tyagi,Cricsheet 1280226
+690741d0-7cbf-46f9-b0fd-e1cf8dfae385,1,98,73983,72319,W,0,run out,72319,Himanshu Sangwan,Cricsheet 1280226
+69e57eb5-9470-4b33-b561-ae989b82899e,1,23,39841,16788,W,0,run out,16788,Dharmendrasinh Jadeja,Cricsheet 1205831
+6a338f07-cc7b-4541-a7c1-c6115120fc08,1,122,38881,65704,W,0,run out,65704,Daryl Ferrario,Cricsheet 1157127
+6a338f07-cc7b-4541-a7c1-c6115120fc08,1,123,38881,38881,"1,W",1,run out,38881,Vinoop Manoharan,Cricsheet 1157127
+6ae8ad1c-a90d-4cbf-b9ec-0d74edba2dee,1,77,24154,24154,W,0,run out,24154,Amogh Desai,Cricsheet 1244372
+6ae8ad1c-a90d-4cbf-b9ec-0d74edba2dee,2,72,12926,12926,W,0,run out,12926,AL Menaria,Cricsheet 1244372
+6af5711d-f11b-4a56-b533-5d8f85800660,2,90,20221,38314,W,0,run out,38314,Pankaj Jaswal,Cricsheet 1157128
+6b49e04b-23ae-4d79-8463-ae5ce981a715,1,126,68670,15611,W,0,run out,15611,Iqbal Abdulla,Cricsheet 1244389
+6b4eca9a-ee6b-4dd4-b8bb-8e29b03bae42,1,45,25511,96720,W,0,run out,96720,Josiah Momin,Cricsheet 1546696
+6d1d8459-0cac-4111-b57d-5c39bead8757,2,113,12503,12503,"1,W",1,run out,12503,LM Jongwe,Cricsheet 1404394
+6d7d541b-f3fb-4245-ba6f-1bf3f5e36d9a,2,120,27213,27213,"1,W",1,run out,27213,V Shankar,Cricsheet 1205862
+6e4abbc7-3ed6-41a2-9e11-9db10fee592d,2,56,11659,11659,"1,W",1,run out,11659,KM Jadhav,Cricsheet 1205816
+6fcec802-a563-4bb6-8e73-626d0fcdb045,2,103,73539,72670,"1,W",1,run out,72670,Akash Madhwal,Cricsheet 1280212
+703a714a-31c6-4250-b751-ad1f1dafc24e,1,85,17411,17411,"1,W",1,run out,17411,SS Tiwary,Cricsheet 1175025
+703a714a-31c6-4250-b751-ad1f1dafc24e,1,100,17415,17415,W,0,run out,17415,IR Jaggi,Cricsheet 1175025
+704e88c8-b68a-4c4a-bea4-935c142356ef,1,30,17702,68728,W,0,run out,68728,Dippu Sangma,Cricsheet 1244322
+704e88c8-b68a-4c4a-bea4-935c142356ef,1,55,17702,67647,W,0,run out,67647,Abhay Negi,Cricsheet 1244322
+704e88c8-b68a-4c4a-bea4-935c142356ef,1,79,72683,72683,"1,W",1,run out,72683,Kilco R Marak,Cricsheet 1244322
+704e88c8-b68a-4c4a-bea4-935c142356ef,2,24,72255,72255,W,0,run out,72255,Langlonyamba Meitan Keishangbam,Cricsheet 1244322
+704e88c8-b68a-4c4a-bea4-935c142356ef,2,28,69021,68573,W,0,run out,68573,Rex Rajkumar,Cricsheet 1244322
+70848e4e-c957-495f-a921-43315282a1ad,1,16,24543,24543,W,0,run out,24543,Rishav Das,Cricsheet 1157185
+70848e4e-c957-495f-a921-43315282a1ad,2,17,26185,18003,W,0,run out,18003,GA Singh,Cricsheet 1157185
+70e1e639-fc48-43ee-a39b-38a6c8a6c412,1,69,39841,45981,W,0,run out,45981,Samarth Vyas,Cricsheet 1205748
+70e1e639-fc48-43ee-a39b-38a6c8a6c412,2,123,18004,18004,W,0,run out,18004,Kumar Deobrat,Cricsheet 1205748
+71f8190a-403c-498c-adba-73ba89d6d687,2,121,65479,20617,"1,W",1,run out,20617,Robin Bist,Cricsheet 1157181
+7324b6a9-9641-482c-8681-55bd52bf972a,2,80,22692,22692,6,6,retired hurt,,RA Tripathi,Cricsheet 1304067
+73cba46b-f9e4-4175-9676-797a708d5b43,1,46,44191,44191,"1,W",1,run out,44191,DR Shorey,Cricsheet 1157159
+73cba46b-f9e4-4175-9676-797a708d5b43,1,93,67380,54303,W,0,run out,54303,Himmat Singh,Cricsheet 1157159
+73cba46b-f9e4-4175-9676-797a708d5b43,1,114,15613,15613,"1,W",1,run out,15613,P Negi,Cricsheet 1157159
+73fd20fa-930b-45dd-81cd-0660d8a87d05,1,74,32812,39015,W,0,run out,39015,Eknath Kerkar,Cricsheet 1280219
+7410a6cb-f013-4de0-840d-db64399bfbea,1,106,22694,70404,W,0,run out,70404,VV Gite,Cricsheet 1205853
+7410a6cb-f013-4de0-840d-db64399bfbea,1,121,24964,36850,"1,W",1,run out,36850,Satyajeet Bachhav,Cricsheet 1205853
+7494d20d-80f8-4803-b655-0c6291c32ac2,1,121,56602,27084,W,0,run out,27084,RK Bhui,Cricsheet 1244318
+75fa5900-34cd-4b6c-9c8e-f99abac669d8,1,124,67638,78826,W,0,run out,78826,Bhavesh Seth,Cricsheet 1546710
+77d5baca-1ab1-46e0-9342-5f90f1053a64,2,91,23875,68291,"1,W",1,retired out,68291,Atharva Taide,Cricsheet 1359538
+78d6acea-4fc0-4ea9-a89a-deef4d674344,2,24,11659,11659,"1,W",1,run out,11659,KM Jadhav,Cricsheet 1205841
+78d6acea-4fc0-4ea9-a89a-deef4d674344,2,61,64377,70483,W,0,run out,70483,Azim Kazi,Cricsheet 1205841
+791b185c-9599-47d6-86ed-3b22d6d5351f,1,38,66739,66739,0,0,retired hurt,,Darwish Rasooli,https://cricketarchive.com/Archive/Scorecards/1203/1203201.html
+79941688-d915-42b1-9a64-764b1b08dc7b,1,15,25508,70525,W,0,run out,70525,Piyush Tanwar,Cricsheet 1175036
+79941688-d915-42b1-9a64-764b1b08dc7b,1,103,68810,37006,W,0,run out,37006,Chirag Gandhi,Cricsheet 1175036
+79941688-d915-42b1-9a64-764b1b08dc7b,1,122,70416,70416,W,0,run out,70416,Tejas Patel,Cricsheet 1175036
+7a777bd0-3dbe-4ed8-9440-173b194cdb5d,2,65,25239,25239,0,0,retired hurt,,Najibullah Zadran,https://www.pcb.com.pk/pakistan-vs-afghanistan-in-uae-202223/match/34344.html
+7a7e3338-2f3c-4eb2-8c8d-fdd490849c72,2,26,72714,72330,W,0,run out,72330,Al Bashid Muhammed,Cricsheet 1205770
+7cb45781-5df5-4c8b-b974-a184f8b1b8ac,1,27,31270,69845,W,0,run out,69845,Tilak Varma,Cricsheet 1280288
+7cb45781-5df5-4c8b-b974-a184f8b1b8ac,1,122,73384,67638,"1,W",1,run out,67638,Tanay Thyagarajan,Cricsheet 1280288
+7d93a3e8-3476-496f-88aa-8143d1d648c7,1,89,13577,13577,W,0,run out,13577,BA Bhatt,Cricsheet 1157155
+7d93a3e8-3476-496f-88aa-8143d1d648c7,1,112,20460,20460,W,0,run out,20460,LI Meriwala,Cricsheet 1157155
+7e9ad47a-1ce8-4bd6-8c15-b47c451ed29c,1,121,48600,48600,1,1,run out,48600,Ayan Bhattacharjee,Cricsheet 1205829
+7ef456b9-3c74-4ec7-a3e7-9beff8808c34,1,1,20033,20033,W,0,run out,20033,JM Sharma,Cricsheet 1244316
+800e05fe-6f70-4ec4-8d80-063657886298,1,127,66844,70487,"1,W",1,run out,70487,Mohit Kumar,Cricsheet 1546714
+8078b247-fcfa-4f57-b829-aa3d472dfaf1,2,37,12685,12685,0,0,retired hurt,,Ajinkya Rahane,"Cricsheet 1332943, Mumbai innings 2 seq 37"
+80a42c6f-b22f-470f-be47-72e413434653,1,82,14023,14023,"1,W",1,run out,14023,Bipul Sharma,Cricsheet 1157116
+810b69a2-464b-41e5-a4a4-07a0ecaf4fdb,1,93,39117,39117,W,0,false flag,,,Cricsheet 1244337 and same batter continued
+810b69a2-464b-41e5-a4a4-07a0ecaf4fdb,2,87,54303,23460,W,0,run out,23460,N Rana,Cricsheet 1244337
+81c38b94-3627-475f-aba8-616831bc42bb,1,124,34170,34170,W,0,run out,34170,VR Iyer,Cricsheet 1205775
+824c9d7f-cbe2-488b-8647-010db6a5feff,1,112,69071,69071,W,0,run out,69071,Lalhruaizela,Cricsheet 1205810
+824c9d7f-cbe2-488b-8647-010db6a5feff,1,122,70412,70412,"1,W",1,run out,70412,Parvez Ahmed,Cricsheet 1205810
+831c17d3-130b-4c82-bdd7-39ab6f9ce736,2,99,44975,70420,"1,W",1,run out,70420,Himanshu Bisht,Cricsheet 1205750
+833a8648-05b7-4852-ab13-1eec4931ed92,2,101,39561,67617,"1,W",1,run out,67617,Mohsin Khan,Cricsheet 1157106
+83e919dd-06a2-4831-9206-134149648492,2,19,74263,74263,0,0,false flag,,Lokesh Bam,Same batter resumed batting at seq 36 and was dismissed later
+84107d66-507c-40a7-93b6-2b7abecdd0f3,2,36,17613,17613,0,0,retired hurt,,SV Samson,Cricsheet 1473469
+84113b97-dbae-4689-90c4-dfe79af507ce,1,80,67647,67647,W,0,run out,67647,Abhay Negi,Cricsheet 1157179
+84113b97-dbae-4689-90c4-dfe79af507ce,2,9,70499,69816,W,0,run out,69816,Mangal Mahrour,Cricsheet 1157179
+84113b97-dbae-4689-90c4-dfe79af507ce,2,39,56474,56474,W,0,run out,56474,Babul Kumar,Cricsheet 1157179
+84113b97-dbae-4689-90c4-dfe79af507ce,2,113,70541,70541,"1,W",1,run out,70541,Puneet Malik,Cricsheet 1157179
+84113b97-dbae-4689-90c4-dfe79af507ce,2,124,70462,70462,"1,W",1,run out,70462,Prashant Singh,Cricsheet 1157179
+842feb38-0968-48c9-af09-604a1a825220,1,18,68831,68831,"1,W",1,false flag,,,Cricsheet 1244383 and same batter continued
+8446eb30-7345-451e-b673-a2d8f48419cb,1,111,78840,,1,1,retired out,95253,RN Sharma,Cricsheet 1546721
+84a3ef83-fe3e-4f58-b7df-dc222ca11986,1,6,39117,39117,W,0,run out,39117,Ashwin Hebbar,Cricsheet 1157143
+84a3ef83-fe3e-4f58-b7df-dc222ca11986,1,104,20618,17702,W,0,run out,17702,DB Ravi Teja,Cricsheet 1157143
+84a3ef83-fe3e-4f58-b7df-dc222ca11986,1,124,20618,56602,W,0,run out,56602,Girinath Reddy,Cricsheet 1157143
+84c90b7f-978c-4d82-b344-bc969a3f7bc5,2,86,11703,68771,W,0,run out,68771,Mughavi Wotsa,Cricsheet 1205839
+84ced2ed-5baf-4b38-b32a-4e33bbe647d7,1,46,73961,73961,"1,W",1,false flag,,Dipayan Debbarma,No ball in commentary. Same batter continued to seq 72.
+85946b61-a9ee-46fa-8061-bc03219a0198,1,108,17613,,1,1,retired out,86445,A Mhatre,Cricsheet 1527691
+85f0d671-99aa-4e68-964a-198273f1db30,2,82,20456,20456,1,1,retired hurt,,KH Pandya,Cricsheet 1082628
+8628a5df-10fc-4f3c-bf62-bf8999a28c4d,1,121,25880,25880,W,0,run out,25880,N Davin,Cricsheet 1404391
+866ad7b3-539f-4d93-b411-bd1c4b7a3558,2,122,73971,73971,W,0,run out,73971,Bal Krishna,Cricsheet 1280243
+866ad7b3-539f-4d93-b411-bd1c4b7a3558,2,125,11651,73086,W,0,run out,73086,Pankaj Kumar,Cricsheet 1280243
+86e5cd53-9c5b-45f5-a046-71a72e36feca,1,122,69845,69845,"1,W",1,run out,69845,Tilak Varma,Cricsheet 1280299
+86e5cd53-9c5b-45f5-a046-71a72e36feca,2,49,65354,75658,W,0,run out,75658,Saurav Chauhan,Cricsheet 1280299
+880bbbc5-77bd-45db-b75e-2c92f329ad35,2,75,68616,68616,W,0,run out,68616,Samarth Seth,Cricsheet 1157137
+883915fb-30e2-458c-b33b-9450a97ea29c,1,38,18339,48361,"1,W",1,run out,48361,Lakhan Singh,Cricsheet 1244315
+8880bb9c-2f3e-4cef-b51f-376ca5e45944,1,27,12925,39378,W,0,run out,39378,MN Singh,Cricsheet 1205845
+889b994e-0550-41b8-b81e-6424f055b8e1,2,20,65341,65341,W,0,run out,65341,PK Garg,Cricsheet 1175034
+889b994e-0550-41b8-b81e-6424f055b8e1,2,84,39561,67617,W,0,run out,67617,Mohsin Khan,Cricsheet 1175034
+8b86d0a4-843d-4c88-a2d9-d3209ca4382e,1,126,34170,34170,"1,W",1,run out,34170,VR Iyer,Cricsheet 1205801
+8daf6b27-b7ec-43a9-8885-3d613f73703b,1,113,27686,27686,"1,W",1,run out,27686,AA Barot,Cricsheet 1244355
+8daf6b27-b7ec-43a9-8885-3d613f73703b,1,122,16781,72681,W,0,run out,72681,Parth Chauhan,Cricsheet 1244355
+8fa028ba-bf59-421d-b512-81d280fc81d5,2,76,12681,11452,W,0,run out,11452,WP Saha,Cricsheet 1157135
+902329d5-8d11-47d0-b6c9-14ac1c0cc8e6,1,116,67642,,1,1,retired hurt,,Vikalp Tiwari,Cricsheet 1546709
+905af9d1-91df-4e99-a7bf-9e666fa43e8d,1,77,33224,33224,W,0,run out,33224,Dhruv Raval,Cricsheet 1157162
+905af9d1-91df-4e99-a7bf-9e666fa43e8d,2,6,69816,69816,W,0,run out,69816,Mangal Mahrour,Cricsheet 1157162
+916c4e4f-1419-4676-8950-8fd0f63fff68,1,57,22295,65740,W,0,run out,65740,Pratham Singh,Cricsheet 1157200
+916c4e4f-1419-4676-8950-8fd0f63fff68,1,66,22295,27523,W,0,run out,27523,Prashant Awasthi,Cricsheet 1157200
+9191c147-5d5c-4b05-83a3-bc65ebc45711,1,74,38718,39015,W,0,run out,39015,Eknath Kerkar,Cricsheet 1175042
+9191c147-5d5c-4b05-83a3-bc65ebc45711,1,124,64303,64303,"1,W",1,run out,64303,Akash Parkar,Cricsheet 1175042
+91d7fc94-940f-4129-ae62-5cb786945baf,1,50,74027,74027,W,0,run out,74027,Ishaan Gadekar,Cricsheet 1546673
+93035435-632e-4340-b7a1-1b93fa06f2a9,1,40,68931,68931,"1,W",1,false flag,,,Cricsheet 1205796 and same batter continued
+937390e8-3ab0-4fc7-90bc-94e5000db597,1,90,56377,70469,W,0,run out,70469,Asfan Khan,Cricsheet 1205814
+9518c7ef-1ffa-47cd-81d6-a8a60ebe130f,2,71,65740,65740,W,0,run out,65740,Pratham Singh,Cricsheet 1157098
+95a56632-9bcb-48cb-9176-b60486fa2543,2,22,15663,40980,"1,W",1,run out,40980,Upendra Yadav,Cricsheet 1205824
+95e6c4b5-c820-45e2-850c-013f84d17794,2,122,18344,18344,"1,W",1,run out,18344,Amandeep Khare,Cricsheet 1157152
+95e6c4b5-c820-45e2-850c-013f84d17794,2,123,68906,68906,W,0,run out,68906,Aishwary Mourya,Cricsheet 1157152
+96394730-faf2-46e7-adc6-82a7bde91c76,1,1,15610,67627,W,0,run out,67627,Ashutosh Sharma,Cricsheet 1205764
+96aa30bd-4612-4062-94b6-988b4c533cca,1,92,14619,14619,W,0,run out,14619,N Saini,Cricsheet 1157119
+96aa30bd-4612-4062-94b6-988b4c533cca,1,97,50536,70421,W,0,run out,70421,Sumit Kumar,Cricsheet 1157119
+96aa30bd-4612-4062-94b6-988b4c533cca,2,120,15312,15312,"1,W",1,run out,15312,BB Samantray,Cricsheet 1157119
+975bc28a-9bfe-482a-91b7-a081611ac07c,1,108,70435,70435,"1,W",1,run out,70435,Vijay Sharma,Cricsheet 1157158
+98c0862a-df17-4aca-8ea9-70fa7877f64e,1,96,11652,20459,"1,W",1,run out,20459,Vishnu Solanki,Cricsheet 1157189
+98c0862a-df17-4aca-8ea9-70fa7877f64e,2,103,22692,22692,"1,W",1,run out,22692,RA Tripathi,Cricsheet 1157189
+993c4a23-89cc-4e9d-8c32-293268265e4c,2,57,20738,20738,W,0,run out,20738,DJ Hooda,Cricsheet 1157138
+9ad06c94-6617-4bbc-b40d-d8444e9736a7,1,101,18339,18339,"1,W",1,run out,18339,Ravi Chauhan,Cricsheet 1244335
+9ad06c94-6617-4bbc-b40d-d8444e9736a7,1,125,18348,18332,W,0,run out,18332,Vikas Hathwala,Cricsheet 1244335
+9c7601f0-36e2-4f48-b226-515253cc9c06,1,85,16935,16936,W,0,run out,16936,KK Nair,Cricsheet 1175032
+9c7601f0-36e2-4f48-b226-515253cc9c06,1,124,69468,69468,"1,W",1,run out,69468,MS Bhandage,Cricsheet 1175032
+9cbdcfe9-1367-47d3-887f-f9d7b22d58ca,2,58,14023,23462,W,0,run out,23462,Jaskaranvir Singh Sohi,Cricsheet 1205817
+9ea6181d-bc33-4f82-a447-e4096cc7a523,2,123,18579,18579,"1,W",1,run out,18579,Sachin Baby,Cricsheet 1244394
+CA:12280,2,101,404,,Four,4,false flag,,Daniel Christian,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:12330,1,62,27,,DotBall,0,false flag,,Sam Hain,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:12360,2,124,467,,NoBall,0,false flag,,Richard Gleeson,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:15753,1,76,2680,,One,1,false flag,,Leus du Plooy,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:15805,1,40,5,,One,1,false flag,,Tom Abell,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:15859,1,86,403,,DotBall,0,false flag,,Tom Moores,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:6382,2,121,2249,,One,1,false flag,,Shane Snater,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:9505,1,72,1238,,DotBall,0,false flag,,Marchant de Lange,Pair both bat again or unchanged on next delivery. No dismissal type.
+CA:9701,2,93,1033,,DotBall,0,false flag,,Joe Burns,Pair both bat again or unchanged on next delivery. No dismissal type.
+CS:335985,1,23,2100901869,2100901869,,0,retired hurt,,DJ Thornely,Cricsheet 335985
+CS:419107,1,128,2338023273,2338023273,,1,retired hurt,,Harbhajan Singh,Cricsheet 419107
+CS:419117,1,22,3733769783,3733769783,,1,retired hurt,,VVS Laxman,Cricsheet 419117
+a0dd0a91-ada7-4c1d-a802-cd6bec23ff62,2,116,26488,,1,1,retired hurt,,PHKD Mendis,Cricsheet 1473499
+a161ffa6-efa8-4a86-a9fb-ce903f0ecabc,1,34,44975,44975,W,0,run out,44975,Saurabh Rawat,Cricsheet 1157140
+a161ffa6-efa8-4a86-a9fb-ce903f0ecabc,2,77,40126,40126,W,0,run out,40126,X Thalaivan Sargunam,Cricsheet 1157140
+a161ffa6-efa8-4a86-a9fb-ce903f0ecabc,2,120,70407,70478,W,0,run out,70478,Pratik Sargade,Cricsheet 1157140
+a166f84f-306b-4dd8-b647-7c5afa82759b,1,124,12501,53178,2,2,retired hurt,,W Madhevere,Cricsheet 1323295
+a16ac5f4-fefb-4a76-a648-38603c60b3b7,1,101,18289,18289,"1,W",1,run out,18289,AR Kumar,Cricsheet 1205835
+a3082c42-591d-4786-8968-d434511e57c7,1,51,18487,44975,W,0,run out,44975,Saurabh Rawat,Cricsheet 1205787
+a3082c42-591d-4786-8968-d434511e57c7,1,120,68670,68670,W,0,run out,68670,Mayank Mishra,Cricsheet 1205787
+a331ca6e-12c3-4250-a682-0e624ea1fbf8,1,121,42738,42738,"1,W",1,run out,42738,Ritwik Roy Chowdhury,Cricsheet 1205782
+a4c838e3-3368-4468-8037-96cedfe13aed,1,123,68730,68730,"1,W",1,run out,68730,Marimuthu Vikneshwaran,Cricsheet 1157172
+a51c83b6-c4ec-4949-b431-21d78622a7b2,1,56,68589,69025,W,0,run out,69025,Neelam Obi,Cricsheet 1244343
+a51c83b6-c4ec-4949-b431-21d78622a7b2,1,72,24250,68608,W,0,run out,68608,Kamsha Yangfo,Cricsheet 1244343
+a51c83b6-c4ec-4949-b431-21d78622a7b2,1,120,73930,68615,W,0,run out,68615,Akhilesh Sahani,Cricsheet 1244343
+a51c83b6-c4ec-4949-b431-21d78622a7b2,1,125,73930,73930,"1,W",1,run out,73930,Nazeeb Saiyed,Cricsheet 1244343
+a596341b-d390-43ea-b977-79d04cf8c376,1,116,73922,72331,"1,W",1,run out,72331,AV Rajput,Cricsheet 1244314
+a596341b-d390-43ea-b977-79d04cf8c376,2,1,34335,34335,W,0,run out,34335,Jay Bista,Cricsheet 1244314
+a5f850a3-0dcc-4827-b165-a3ab2af34b39,2,91,68850,18587,W,0,run out,18587,Manisankar Murasingh,Cricsheet 1157141
+a73daf40-1561-4cea-9a59-654f4f7e489c,2,10,11326,11326,0,0,retired hurt,,RG Sharma,Cricsheet 1317905
+a74c94b5-63ed-45ad-94f2-d46c3cf44f51,1,33,23223,23226,"1,W",1,run out,23226,Chetan Bist,Cricsheet 1244361
+a74c94b5-63ed-45ad-94f2-d46c3cf44f51,2,22,68660,68650,W,0,run out,68650,Ashish Thapa,Cricsheet 1244361
+a74c94b5-63ed-45ad-94f2-d46c3cf44f51,2,81,16945,16945,W,0,run out,16945,Anureet Singh,Cricsheet 1244361
+a75a322c-f34e-468f-97e6-556c74bf77d8,1,19,10474,,W,0,run out,53178,W Madhevere,Cricsheet 1273272
+a75a322c-f34e-468f-97e6-556c74bf77d8,2,118,19676,23928,"1,W",1,run out,23928,MRJ Watt,Cricsheet 1273272
+a75a322c-f34e-468f-97e6-556c74bf77d8,2,120,23922,23922,"1,W",1,run out,23922,AC Evans,Cricsheet 1273272
+a792193c-43ef-4ff5-9306-17aaf6e17bfb,1,111,54303,54303,"1,W",1,run out,54303,Himmat Singh,Cricsheet 1175030
+a8d6ab90-7e85-488e-9450-dd1ecfd5e90c,2,74,10795,10795,6,6,retired hurt,,SR Tendulkar,Cricsheet 598060
+a93da897-0b0a-4b75-9f29-0c26d647ff2b,2,78,12369,11659,6,6,false flag,,,Cricsheet 1136561
+ab0ae243-a5bf-4464-a0fa-71e23954b97b,1,120,14028,14028,"1,W",1,run out,14028,MS Gony,Cricsheet 1157132
+ab10878d-6cb3-4286-b19c-97bfefac0ec9,1,93,15309,15309,W,0,run out,15309,FY Fazal,Cricsheet 1157163
+ab53bc67-1db0-41b6-b266-14bcc0c7245c,2,45,20732,20732,W,0,run out,20732,KB Arun Karthik,Cricsheet 1244366
+aba6d623-d316-4739-a870-c3298dd223e3,2,123,11706,11706,W,0,obstructing the field,11706,A Mishra,Cricsheet 1181766
+ad0cb887-a436-488b-afb6-fdd6ed4d83d4,1,36,67291,67291,0,0,retired hurt,,BFW de Leede,Cricsheet 1298163
+ad981643-438a-4f84-946d-e7beeea2f3eb,1,32,76204,76204,W,0,obstructing the field,76204,A Raghuvanshi,Cricsheet 1529281
+af628868-01ec-4666-b94c-593ffc1d9780,2,98,17616,,1,1,retired hurt,,AR Patel,Cricsheet 1529269
+b0458fac-38b6-4235-b155-ec9b21f41b57,1,120,18486,18486,"1,W",1,run out,18486,U Kaul,Cricsheet 1280270
+b060b2c4-90a9-4bf9-a444-3d3fad0b03cb,2,33,31270,69845,W,0,run out,69845,Tilak Varma,Cricsheet 1280210
+b2fbd76d-fe29-4d71-a21a-23c943c593d8,1,57,70625,70625,W,0,run out,70625,Shahbaz Ahmed,Cricsheet 1244387
+b2fbd76d-fe29-4d71-a21a-23c943c593d8,1,116,73914,,"1,W",1,run out,11457,Arnab Nandi,Cricsheet 1244387
+b2fbd76d-fe29-4d71-a21a-23c943c593d8,1,121,70603,70603,W,0,run out,70603,Akash Deep,Cricsheet 1244387
+b3215628-87b5-477b-8aaf-5ab0e72f68d3,1,102,27717,72356,"1,W",1,run out,72356,Chintapalli Kranthi Kumar,Cricsheet 1205832
+b366863f-16d0-4cb1-ac71-3fd2367d1f70,2,120,65841,,"1,W",1,run out,65351,Vivekanand Tiwari,Cricsheet 1244386
+b366863f-16d0-4cb1-ac71-3fd2367d1f70,2,121,26865,26865,"1,W",1,run out,26865,Vikash Singh,Cricsheet 1244386
+b381d654-89e0-4d00-a5e2-a9525ad6b1b9,1,103,54583,54583,"1,W",1,run out,54583,Pavan Deshpande,Cricsheet 1205854
+b38abc16-74c3-4555-8dac-a065d102423f,1,123,73928,90696,"1,W",1,run out,90696,V Bisht,Cricsheet 1546784
+b4740cb4-2bd3-4fa4-a69d-666c73834dc9,1,119,69765,69765,W,0,run out,69765,Sagar Udeshi,Cricsheet 1205793
+b47c9f4c-1431-4f17-afe2-10ae93549440,1,84,68831,68831,W,0,run out,68831,P Simran Singh,Cricsheet 1333046
+b47c9f4c-1431-4f17-afe2-10ae93549440,1,124,69782,69782,"1,W",1,run out,69782,Harpreet Brar,Cricsheet 1333046
+b71d2ca0-8a2c-48c9-8793-e2cd539f9f68,2,72,82430,22499,"1,W",1,run out,22499,Anas Khan,Cricsheet 1399114
+b7662352-1086-4c2b-8670-509e0f6581f1,1,5,34672,20732,W,0,run out,20732,KB Arun Karthik,Cricsheet 1157161
+b7662352-1086-4c2b-8670-509e0f6581f1,1,26,38881,34672,W,0,run out,34672,Vishnu Vinod,Cricsheet 1157161
+b8da93db-5e51-4543-9006-af6396a87c4a,1,3,70526,68642,W,0,run out,68642,Sedezhalie Rupero,Cricsheet 1157193
+b8da93db-5e51-4543-9006-af6396a87c4a,1,78,70526,70526,"1,W",1,run out,70526,Aditya,Cricsheet 1157193
+b8da93db-5e51-4543-9006-af6396a87c4a,1,99,68789,70522,W,0,run out,70522,Dhavanath,Cricsheet 1157193
+b999f68d-ed46-484f-95dd-49d9f257d722,1,67,12681,11452,"1,W",1,run out,11452,WP Saha,Cricsheet 1157120
+b999f68d-ed46-484f-95dd-49d9f257d722,1,105,12681,68694,W,0,run out,68694,P Ray Barman,Cricsheet 1157120
+ba6c1dba-01e4-49a5-9fe3-51adf74bd334,1,4,67739,12927,W,0,run out,12927,Arjit Gupta,Cricsheet 1280298
+bad5c1f8-8d84-4005-a907-36b9e5f93091,1,101,70423,70423,W,0,run out,70423,Akash Choudhary,Cricsheet 1280252
+bad5c1f8-8d84-4005-a907-36b9e5f93091,1,102,68728,68728,W,0,run out,68728,Dippu Sangma,Cricsheet 1280252
+baf35875-8d86-4443-ab60-9c917ea408d5,1,7,79173,79173,W,0,run out,79173,HS Desai,Cricsheet 1333024
+bc65e7f9-81b3-4582-8f8f-ac5608706299,1,112,12927,12926,W,0,run out,12926,AL Menaria,Cricsheet 1244393
+bc65e7f9-81b3-4582-8f8f-ac5608706299,2,29,27686,27686,W,0,run out,27686,AA Barot,Cricsheet 1244393
+bcc5ea0f-211a-4a94-a3ca-8b1e38bc4502,1,111,63511,63511,W,0,caught,63511,RD Chahar,Cricsheet 1546678
+bd062550-8b13-4109-b3a8-5a8bb59c0fda,1,123,27720,27720,"1,W",1,run out,27720,Bandaru Ayyappa,Cricsheet 1157176
+bd062550-8b13-4109-b3a8-5a8bb59c0fda,2,115,18005,17411,W,0,run out,17411,SS Tiwary,Cricsheet 1157176
+bd062550-8b13-4109-b3a8-5a8bb59c0fda,2,124,17421,17421,W,0,run out,17421,R Shukla,Cricsheet 1157176
+bd7ed2e8-d1f0-4497-a741-23da287ab7fb,1,21,12604,12604,1,1,retired hurt,,AJ Finch,Cricsheet 829721
+bda77d40-f76e-41c7-acbb-b9e679443058,1,119,67250,75653,"1,W",1,run out,75653,Ansh Patel,Cricsheet 1280203
+bda77d40-f76e-41c7-acbb-b9e679443058,2,62,18342,18342,"1,W",1,run out,18342,Amit Pachhara,Cricsheet 1280203
+be6e8229-f6e6-4c89-b8ac-4081f968f126,2,11,68730,12750,W,0,run out,12750,Damodaran Rohit,Cricsheet 1157157
+bfc724c5-9798-4df9-aa13-f85d2617e0d0,1,39,70537,70537,W,0,run out,70537,Larry Sangma,Cricsheet 1244359
+c0933680-3482-46d5-a900-62a8e77b406f,1,98,20330,18587,W,0,run out,18587,Manisankar Murasingh,Cricsheet 1244363
+c15ecf1f-ff67-4c8c-be17-00158bc4973f,2,19,19721,19721,0,0,retired hurt,,T Bavuma,Cricsheet 1278690
+c1b76e4d-be36-47f3-addc-78b0f9ea6e77,1,123,27052,27052,"1,W",1,run out,27052,Mihir Hirwani,Cricsheet 1157114
+c2955e98-53b7-4612-9a4e-26fc1efe1fea,1,120,74538,74538,W,0,retired out,74538,B Sai Sudharsan,Cricsheet 1370352
+c2955e98-53b7-4612-9a4e-26fc1efe1fea,2,12,65397,65397,0,0,false flag,,,Cricsheet 1370352
+c39cf823-6973-4f5c-95ab-e87cd7c45119,1,48,18344,18344,W,0,run out,18344,Amandeep Khare,Cricsheet 1244350
+c3dfd5c5-6133-4af5-b4ca-ff27208c8ce6,1,120,38693,74139,W,0,run out,74139,Aman Hakim Khan,Cricsheet 1546688
+c3dfd5c5-6133-4af5-b4ca-ff27208c8ce6,2,119,42898,48066,W,0,run out,48066,Saurabh Das,Cricsheet 1546688
+c50720fc-61ba-444e-bc9a-ffcb249c4e50,2,46,71453,33224,W,0,run out,33224,Dhruv Raval,Cricsheet 1244388
+c731854e-fdae-41a3-970b-8d6b3d029a1d,1,24,68007,68007,W,0,run out,68007,Ponnan Rahul,Cricsheet 1205761
+c731854e-fdae-41a3-970b-8d6b3d029a1d,1,65,18579,65705,W,0,run out,65705,Rohan Kunnummal,Cricsheet 1205761
+c7e31153-a760-4bf3-bcb6-9367a4852e2c,1,112,17419,17419,W,0,run out,17419,Samar Quadri,Cricsheet 1157146
+c8b350b9-cd4d-4d13-a2a0-84f0fe325f9e,1,78,17867,34331,W,0,run out,34331,Shashank Singh,Cricsheet 1333047
+c8b350b9-cd4d-4d13-a2a0-84f0fe325f9e,1,116,69891,69891,W,0,run out,69891,Lavin Coster,Cricsheet 1333047
+c8b350b9-cd4d-4d13-a2a0-84f0fe325f9e,2,28,24546,,"1,W",1,run out,68291,Atharva Taide,Cricsheet 1333047
+c8b350b9-cd4d-4d13-a2a0-84f0fe325f9e,2,100,20033,24965,W,0,run out,24965,Akshay Wadkar,Cricsheet 1333047
+ca8745c6-e8b4-4821-9422-7facfcedb2ea,1,80,66855,16143,1,1,retired hurt,,Mohammad Rizwan,Cricsheet 1424831
+cdbc528e-d597-4f37-9728-004fc055d52f,1,84,16783,16783,W,0,false flag,,,Cricsheet 1280269 and same batter continued
+cdbc528e-d597-4f37-9728-004fc055d52f,1,118,37516,37516,W,0,run out,37516,PN Mankad,Cricsheet 1280269
+cdbc528e-d597-4f37-9728-004fc055d52f,2,40,75697,75697,W,0,false flag,,,Cricsheet 1280269 and same batter continued
+cddf1140-503c-45fc-86cd-a88becf1bb37,1,111,70411,,0,0,retired hurt,,Azim Kazi,Cricsheet 1280275
+cddff6d2-2f59-487b-8e05-2a4996ea8273,2,14,74027,74027,0,0,retired hurt,,Ishaan Gadekar,Cricsheet 1280236
+cebc9d05-0357-45c1-a75f-32f83d23063a,1,113,72277,72277,W,0,run out,72277,Nagaho Chishi,Cricsheet 1546733
+cf1eb821-a311-4379-8fb4-5774a72e28d9,1,111,25678,25678,"1,W",1,run out,25678,Sibsankar Roy,Cricsheet 1157151
+cf1eb821-a311-4379-8fb4-5774a72e28d9,2,14,11454,20225,W,0,run out,20225,Kanishk Seth,Cricsheet 1157151
+d0eeaf74-f1db-41ec-a11b-d59aad4c1768,1,79,96198,78772,W,0,run out,78772,R Pratap Singh,Cricsheet 1546777
+d1556f8b-6fe7-4843-996e-eb9d217f5c98,2,115,11318,21804,"6,W",6,retired out,21804,DP Conway,Cricsheet 1473459
+d3e92b12-1d1f-4d82-8031-67a6939ccd60,1,124,18587,45963,"1,W",1,run out,45963,Ajay Sarkar,Cricsheet 1280214
+d3e92b12-1d1f-4d82-8031-67a6939ccd60,2,5,68650,68650,W,0,run out,68650,Ashish Thapa,Cricsheet 1280214
+d3e92b12-1d1f-4d82-8031-67a6939ccd60,2,108,75678,68690,W,0,run out,68690,Mandup Bhutia,Cricsheet 1280214
+d3fb3a20-7a5a-4a7d-a718-de0f3694848a,1,110,69806,69806,W,0,run out,69806,Kishan Thokchom,Cricsheet 1244362
+d3fb3a20-7a5a-4a7d-a718-de0f3694848a,2,8,68589,68589,W,0,run out,68589,Techi Doria,Cricsheet 1244362
+d3fb3a20-7a5a-4a7d-a718-de0f3694848a,2,104,68615,73923,"3,W",3,run out,73923,Manvan Patel,Cricsheet 1244362
+d3fb3a20-7a5a-4a7d-a718-de0f3694848a,2,112,73498,73498,W,0,run out,73498,Rakesh Kumar,Cricsheet 1244362
+d3fb3a20-7a5a-4a7d-a718-de0f3694848a,2,120,72362,73956,W,0,run out,73956,Faruque Hussain,Cricsheet 1244362
+d56c173d-eb16-42fb-b816-19fed881e361,1,120,20223,20223,W,0,run out,20223,Avesh Khan,Cricsheet 1205811
+d56c173d-eb16-42fb-b816-19fed881e361,1,121,44471,68769,W,0,run out,68769,K Kartikeya,Cricsheet 1205811
+d6019d93-e6c7-47db-bc35-1cc9ff7d2f63,1,34,14615,69519,W,0,run out,69519,Hari Nishaanth,Cricsheet 1205842
+d6225514-4010-4e8a-8abb-2ecbc17965c8,1,121,67675,23976,W,0,run out,23976,Aniruddha Joshi,Cricsheet 1280239
+d6225514-4010-4e8a-8abb-2ecbc17965c8,2,107,18342,18342,W,0,run out,18342,Amit Pachhara,Cricsheet 1280239
+d6308faa-feda-4dc1-a4fa-810a6da20945,2,72,68589,68589,W,0,run out,68589,Techi Doria,Cricsheet 1244323
+d64291ef-cd80-4ff5-9114-0d9997f2e25f,2,57,37006,17616,W,0,run out,17616,AR Patel,Cricsheet 1157145
+d64291ef-cd80-4ff5-9114-0d9997f2e25f,2,83,68810,68810,"1,W",1,run out,68810,Hemang Patel,Cricsheet 1157145
+d64291ef-cd80-4ff5-9114-0d9997f2e25f,2,91,37006,70416,W,0,run out,70416,Tejas Patel,Cricsheet 1157145
+d64291ef-cd80-4ff5-9114-0d9997f2e25f,2,123,37006,25514,"1,W",1,run out,25514,HP Patel,Cricsheet 1157145
+d71fe1ed-2cd4-4e7c-a519-552b2f8fd694,2,119,17612,17612,W,0,run out,17612,MM Sharma,Cricsheet 1473466
+d81b9172-80e5-43e1-8c1d-b3ca4a60c813,1,105,24962,24962,"1,W",1,run out,24962,Akshay Karnewar,Cricsheet 1280213
+d9d25909-c798-46af-9235-87159cd19f2a,1,97,68782,68782,W,0,run out,68782,K Vanlalruata,Cricsheet 1157188
+da0e957f-0181-45ea-bb86-ff98975086b7,1,113,72587,72587,"1,W",1,run out,72587,Dinesh Rai,Cricsheet 1205821
+da0e957f-0181-45ea-bb86-ff98975086b7,1,118,69120,69120,W,0,run out,69120,Pritam Nirala,Cricsheet 1205821
+da0e957f-0181-45ea-bb86-ff98975086b7,2,71,16786,16779,W,0,run out,16779,SP Jackson,Cricsheet 1205821
+da6f05fd-c4b1-4fe9-be69-2dba342e04a0,2,11,12332,12332,0,0,retired hurt,,KP Pietersen,Cricsheet 980931
+da7d6cfc-cf89-4180-b9b1-857357ce963b,1,91,68615,68616,W,0,run out,68616,Samarth Seth,Cricsheet 1157202
+db207606-1df9-4e38-8940-e4c7c4eec8d5,1,121,16937,16937,W,0,run out,16937,S Gopal,Cricsheet 1157187
+db207606-1df9-4e38-8940-e4c7c4eec8d5,1,122,16942,17610,"1,W",1,run out,17610,KC Cariappa,Cricsheet 1157187
+dbb639b3-dc0f-46ab-a1b5-659238dd4455,1,34,16788,39841,W,0,run out,39841,Kishan Parmar M,Cricsheet 1205776
+dbb639b3-dc0f-46ab-a1b5-659238dd4455,1,110,16779,16779,W,0,run out,16779,SP Jackson,Cricsheet 1205776
+dc9ebc65-7455-4326-bfda-181b792eb985,1,84,68578,68578,"1,W",1,run out,68578,Kangabam Singh,Cricsheet 1205734
+dc9ebc65-7455-4326-bfda-181b792eb985,1,111,72680,72257,W,0,run out,72257,Johnson Singh,Cricsheet 1205734
+dc9ebc65-7455-4326-bfda-181b792eb985,1,120,68672,68573,W,0,run out,68573,Rex Rajkumar,Cricsheet 1205734
+dc9ebc65-7455-4326-bfda-181b792eb985,2,74,32703,32703,W,0,run out,32703,SM Singha,Cricsheet 1205734
+de51436c-7cc4-41e1-b196-827815d2bd16,1,123,19799,65783,"1,W",1,run out,65783,R Sai Kishore,Cricsheet 1205833
+de51436c-7cc4-41e1-b196-827815d2bd16,2,58,24965,24965,W,0,run out,24965,Akshay Wadkar,Cricsheet 1205833
+dffdc0bd-1c85-47a9-83c5-23bbafed9169,1,76,70420,70420,W,0,run out,70420,Himanshu Bisht,Cricsheet 1157174
+dffdc0bd-1c85-47a9-83c5-23bbafed9169,1,112,70435,70403,W,0,run out,70403,Rohit Dangwal,Cricsheet 1157174
+e09289d0-c37b-4885-8f67-22524cd0e480,1,68,71449,,W,0,run out,23460,N Rana,Cricsheet 1383562
+e0dc7bdf-a69f-4d55-a9a6-49f1e46604d3,1,31,77778,68650,W,0,run out,68650,Ashish Thapa,Cricsheet 1546677
+e0dc7bdf-a69f-4d55-a9a6-49f1e46604d3,1,91,27721,27721,"1,W",1,run out,27721,Kranthi Kumar,Cricsheet 1546677
+e115c4a4-b13d-4207-8780-4bf46c6a7ae1,2,104,23460,23460,4,4,retired hurt,,N Rana,Cricsheet 1136589
+e2bf9ab9-fda1-4e45-9773-071ff7759d48,2,65,11326,11326,2,2,retired hurt,,RG Sharma,Cricsheet 1415708
+e4bf8915-8e39-44a5-ada4-212ca151203f,1,57,20033,20033,"1,W",1,run out,20033,JM Sharma,Cricsheet 1205779
+e4bf8915-8e39-44a5-ada4-212ca151203f,2,28,12925,39378,W,0,run out,39378,MN Singh,Cricsheet 1205779
+e4bf8915-8e39-44a5-ada4-212ca151203f,2,70,12932,12932,"1,W",1,run out,12932,CP Singh,Cricsheet 1205779
+e821dfdc-f0e3-4077-8fcd-7825332e0c6d,1,127,25238,23924,"1,W",1,run out,23924,CA Young,Cricsheet 1519138
+e84e8de7-5155-4de1-a93a-7a63e8c37dbe,1,122,64303,64303,W,0,run out,64303,Akash Parkar,Cricsheet 1244357
+e8a38b33-9d11-4704-a9b5-20ce94190da8,1,30,14544,14544,0,0,retired hurt,,BA King,Cricsheet 1415742
+e9dd9fa5-81e7-450d-a9d6-081c4f71af56,2,54,38690,38690,W,0,run out,38690,Sufiyan Alam,Cricsheet 1280278
+ea32bfa2-09d0-4caa-ae6d-0e23da860d1c,1,122,14028,23461,"1,W",1,run out,23461,BB Sran,Cricsheet 1157182
+ea32bfa2-09d0-4caa-ae6d-0e23da860d1c,2,110,67555,67555,"1,W",1,run out,67555,Vijesh Prabhudessai,Cricsheet 1157182
+eaa481f2-516d-4281-83b3-7563397b7e0d,2,16,68642,68642,"1,W",1,run out,68642,Sedezhalie Rupero,Cricsheet 1157110
+eb29e6d9-b16a-41ad-8baa-76280f643595,1,33,68650,68650,W,0,run out,68650,Ashish Thapa,Cricsheet 1157150
+eb29e6d9-b16a-41ad-8baa-76280f643595,1,110,20330,20330,W,0,run out,20330,Milind Kumar,Cricsheet 1157150
+ecf6a1a3-094e-48f6-ad76-09f2ab10d5d2,1,100,20330,72492,W,0,run out,72492,Palzor Tamang,Cricsheet 1157166
+ecf6a1a3-094e-48f6-ad76-09f2ab10d5d2,1,102,20330,68660,W,0,run out,68660,Lee Yong Lepcha,Cricsheet 1157166
+ed32a4ba-562b-427e-99e7-8775bd869e72,2,95,74047,,W,0,caught,74047,SB Dubey,Cricsheet 1280293
+edcce323-e1ad-4fa4-b584-3b339e2f42e3,2,110,11652,11652,W,0,obstructing the field,11652,YK Pathan,Cricsheet 598061
+ede27a89-e3b3-491f-a36b-21fdf3932d54,1,101,11326,11326,0,0,retired hurt,,RG Sharma,Cricsheet 1187681
+ef3399c9-2277-4ae0-953e-65cdc8afaa33,1,121,20033,65733,W,0,run out,65733,RR Rathod,Cricsheet 1205752
+ef3399c9-2277-4ae0-953e-65cdc8afaa33,1,123,24962,24962,"1,W",1,run out,24962,Akshay Karnewar,Cricsheet 1205752
+f11fad87-59ef-4c5c-927a-9c5f519c5e06,1,121,15663,15663,"2,W",2,run out,15663,AD Nath,Cricsheet 1333029
+f20cbf9c-a46d-4a0e-861c-872eb0d6a2c4,1,123,27087,27087,"1,W",1,run out,27087,AA Herwadkar,Cricsheet 1280260
+f2eab2da-89b1-4d31-9c2d-5af5f5f56a82,2,49,29332,73933,W,0,run out,73933,Rakesh Thakur,Cricsheet 1244336
+f2eab2da-89b1-4d31-9c2d-5af5f5f56a82,2,120,29332,29332,"1,W",1,run out,29332,Parth Sahani,Cricsheet 1244336
+f37d5c96-bf47-4b11-9e75-1605120a895f,2,33,11326,,0,0,retired hurt,,RG Sharma,Cricsheet 1527693
+f41ba6ef-cd7a-47b6-8fdc-7b6717199dbb,2,25,16261,14271,1,1,retired hurt,,JJ Roy,Cricsheet 1273750
+f425dee7-b201-4f25-9054-5186c15b334c,2,6,10788,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,7,10788,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,8,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,9,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,10,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,11,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,12,14165,14165,2,2,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,13,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,14,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,15,14165,14165,2,2,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,16,14165,14165,2,2,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,17,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,18,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,19,10788,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,20,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,21,10788,14165,2,2,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,22,10788,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,23,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,24,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,25,14165,14165,4,4,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,26,10788,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,27,10788,14165,4,4,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,28,10788,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,29,14165,14165,4,4,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,30,14165,14165,0,0,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,31,14165,14165,4,4,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,32,10788,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,33,14165,14165,6,6,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,34,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,35,10788,14165,2,2,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,36,10788,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,37,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,38,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,39,10788,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,40,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,41,10788,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,42,14165,14165,2,2,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,43,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,44,14165,14165,1,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,45,10788,14165,1ʷᵈ,1,false flag,,,Cricsheet 733987
+f425dee7-b201-4f25-9054-5186c15b334c,2,46,10788,14165,1,1,false flag,,,Cricsheet 733987
+f5a47c3d-a43e-45e7-af8b-6fb0b786fb29,2,106,33718,22945,"1,W",1,run out,22945,Saurabh Kumar,Cricsheet 1280229
+f5a47c3d-a43e-45e7-af8b-6fb0b786fb29,2,121,33718,67617,"1,W",1,run out,67617,Mohsin Khan,Cricsheet 1280229
+f6fc2041-adcd-4250-88c3-54efd37a52ec,1,122,72679,72679,"1,W",1,run out,72679,Abhilash Gogoi,Cricsheet 1205765
+f6fc2041-adcd-4250-88c3-54efd37a52ec,2,119,50536,70421,W,0,run out,70421,Sumit Kumar,Cricsheet 1205765
+f739544b-e1a0-42e3-96d0-f2869c98e331,1,113,17421,65351,W,0,run out,65351,Vivekanand Tiwari,Cricsheet 1205858
+f76e6d87-501a-4aec-985f-43ac8011b0b2,1,36,44191,44191,W,0,run out,44191,DR Shorey,Cricsheet 1205812
+f80538d3-e65f-43f2-b634-915de5fc6883,1,124,38832,38832,W,0,run out,38832,Anmolpreet Singh,Cricsheet 1244344
+f8666835-bae1-41bc-a4dd-331e75830eea,1,108,72320,73460,"1,W",1,run out,73460,Yashaswi Rishav,Cricsheet 1280228
+f8666835-bae1-41bc-a4dd-331e75830eea,2,49,74036,,0,0,retired hurt,,RV Uthappa,Cricsheet 1280228
+f8a7edb4-086c-4744-bf71-4e8b1b214522,2,124,69823,69823,"1,W",1,run out,69823,Tanush Kotian,Cricsheet 1333052
+f92a806a-a1b4-4cbe-9872-c16cdeaeafcb,1,57,11452,43819,W,0,run out,43819,Abhisek Das,Cricsheet 1280221
+f92a806a-a1b4-4cbe-9872-c16cdeaeafcb,2,99,27089,27089,W,0,run out,27089,A Sheth,Cricsheet 1280221
+fa68350c-f2c9-47b3-99c8-2def2e603884,2,60,23460,23460,"1,W",1,run out,23460,N Rana,Cricsheet 1205844
+fa68350c-f2c9-47b3-99c8-2def2e603884,2,108,69130,16782,"1,W",1,run out,16782,Varun Sood,Cricsheet 1205844
+faeb2719-1d18-4629-92bd-16f14ccf2e3a,2,56,10795,10795,1,1,retired hurt,,SR Tendulkar,Cricsheet 548306
+fb91b0fc-b376-4e0c-9903-5f65fac84c88,2,54,34256,34256,6,6,retired hurt,,Pathum Nissanka,https://thesportstak.com/cricket/match/sl-vs-afg-3rd-t20i-afghanistan-tour-of-sri-lanka-21-february-2024-239022/scorecard
+fbcdd7de-257a-4aff-b45e-fb11ac7a9416,2,32,20330,68650,W,0,run out,68650,Ashish Thapa,Cricsheet 1157199
+fc4c63ad-e690-4efe-853a-86607a61857e,2,59,44973,44973,"1,W",1,run out,44973,Subhransu Senapati,Cricsheet 1280238
+fd05c72b-17c6-4e76-ace2-a56ea7c4fb05,2,24,23906,,W,0,caught,23906,N Pooran,Cricsheet 1252066
+feef366d-363b-4770-8d32-041b30ce756a,1,58,72257,68578,W,0,run out,68578,Kangabam Singh,Cricsheet 1205807
+ffc24919-141e-432c-a679-8643a240ec47,1,75,68618,72724,"1,W",1,run out,72724,Kunal Dabas,Cricsheet 1205822
+CA:15743,1,120,,,RunOut,0,run out,13730,Nathan Fernandes,CA seq 117-121. Andersson faces again after completed single. Fernandes replaced by Helm.
+CA:5997,1,117,,,RunOut,0,run out,1080,Matt Short,CA non-striker 1080 at seq 116. Wells still facing with new non-striker at 118.
+d90033ff-cf6b-46d7-a28e-6314276d0dfe,1,81,66131,66131,W,0,run out,33379,Mark Adair,Cricsheet 1203678
+cddf1140-503c-45fc-86cd-a88becf1bb37,2,78,40071,30625,W,0,caught,40071,Deepraj Gaonkar,Cricsheet 1280275 and catch in commentary

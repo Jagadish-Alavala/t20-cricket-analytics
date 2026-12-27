@@ -1,0 +1,11 @@
+team,team_full,home_venue_short,venue_archetype,home_par,home_mid_spin_adv,home_dew_shift,spin_bowl_val_100,pace_bowl_val_100,spin_bat_val_100,pp_bat_val_100,death_bowl_val_100,home7_fit_score,home_recommendation
+KKR,Kolkata Knight Riders,Eden Gardens (KKR),Spin-Friendly,197.4,1.9,-0.14,14.13,-7.31,23.82,-4.58,9.56,79.2,Strong Spin Fit
+SRH,Sunrisers Hyderabad,Hyderabad (SRH),Flat / High-Scoring,197.5,0.08,-0.28,-20.07,-7.67,8.89,12.65,23.23,76.9,Strong Batting-Deck Fit
+PBKS,Punjab Kings,Mullanpur (PBKS),Spin-Friendly,190.9,1.53,-0.1,12.56,-21.54,29.24,22.59,-12.35,76.6,Strong Spin Fit
+RCB,Royal Challengers Bengaluru,Chinnaswamy (RCB),Flat / High-Scoring,191.2,0.45,0.5,-11.84,-0.57,7.6,19.5,10.58,64.1,Strong Batting-Deck Fit
+RR,Rajasthan Royals,Jaipur (RR),Flat / High-Scoring,195.2,1.17,-0.07,-7.0,-13.55,1.65,32.51,-24.37,58.2,Strong Batting-Deck Fit
+LSG,Lucknow Super Giants,Ekana (LSG),Balanced Deck,177.3,0.68,0.07,-37.4,-10.82,-24.0,22.42,-44.03,57.4,Upgrade Death Containment
+GT,Gujarat Titans,Ahmedabad (GT),Balanced Deck,190.2,0.14,-0.32,-6.6,1.72,18.55,13.37,-22.11,52.5,Upgrade Death Containment
+MI,Mumbai Indians,Wankhede (MI),Balanced Deck,184.3,1.11,0.14,-11.25,-9.33,16.55,-3.32,-12.9,49.0,Upgrade Death Containment
+CSK,Chennai Super Kings,Chepauk (CSK),Balanced Deck,173.2,1.2,0.06,-5.58,-10.46,-2.73,-2.35,-0.65,45.3,Balanced Home Fit
+DC,Delhi Capitals,Delhi (DC),Spin-Friendly,196.8,1.62,0.05,-17.03,-10.24,-0.82,0.23,17.86,41.5,Upgrade Middle-Overs Spin / Spin-Hitter

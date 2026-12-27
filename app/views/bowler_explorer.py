@@ -2,14 +2,15 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from lib import (balls, footer, tiles, rank_tiles, pitch_map, LEN_M, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
+from lib import (balls, footer, is_local, local_match_dates, illegal_boundary_runs, non_boundary_econ, norm_team_series, norm_venue_series, tiles,
+                 rank_tiles, pitch_map, LEN_M, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
                  EXPLORER_PHASES as PHASE_LBL)
 
 DEF = {
-    "RAA": "Runs saved against an average bowler in the same game states (over, wickets, ground par). Positive is good.",
-    "WAA": "Wickets taken above what an average bowler would expect in the same states.",
-    "Impact": "Runs prevented given the game state, counting the value of the wickets he took.",
-    "WPA": "Win probability added for his side: how much his bowling moved the batting team's chance of winning down.",
+    "RAA": "Runs saved against an average bowler in the exact same match states (overs left, wickets, ground par). Positive = cheaper than average (+0.10/ball is strong, +0.20/ball is elite).",
+    "WAA": "Wickets taken above what an average bowler would expect in the same match states (excluding run-outs). Positive = more wickets than average.",
+    "Impact": "Runs prevented plus the projected-score drop from taking wickets (excluding run-outs). Positive = better than average.",
+    "WPA": "Win probability added for his side: how much his bowling pushed the batting team's win odds down (sum of probability changes).",
 }
 FS_HELP = ("Share of balls where the batter played a false shot: edged, beaten, mistimed or hit on the pad. Recorded "
            "ball by ball only in Cricket Australia's data (T20 Blast, some T20Is); shows – elsewhere.")
@@ -23,8 +24,9 @@ if d is None:
     st.stop()
 
 # ---------------------------------------------------------------- filters
+LOCAL_MODE = is_local()
 vol = d.groupby("bowler", observed=True).size()
-names = sorted(vol[vol >= 300].index)
+names = sorted(vol[vol >= (60 if LOCAL_MODE else 300)].index)
 with st.sidebar.form("bowl_filters"):
     bow = st.selectbox("Bowler", names, index=names.index("Jasprit Bumrah") if "Jasprit Bumrah" in names else 0)
     lg = st.multiselect("League", sorted(d.league.cat.categories), placeholder="All leagues")
@@ -66,7 +68,8 @@ def summary(x):
     return {"Overs": f"{legal // 6}.{legal % 6}", "Runs": runs, "Wickets": w, "Economy": 6 * runs / legal if legal else np.nan,
             "Average": runs / w if w else np.nan, "Strike rate": legal / w if w else np.nan,
             "Dot %": 100 * (lb.conceded == 0).mean() if len(lb) else np.nan,
-            "Boundary %": 100 * lb.bat_runs.isin([4, 6]).mean() if len(lb) else np.nan,
+            "Boundaries": int(x.bat_runs.isin([4, 6]).sum()),
+            "Legal boundary %": 100 * lb.bat_runs.isin([4, 6]).mean() if len(lb) else np.nan,
             "Wides": int(x.wide.sum()), "False shot %": 100 * (1 - c.mean()) if len(c) else np.nan}
 
 
@@ -84,9 +87,32 @@ st.markdown(f"**{bow}** · {style.iloc[0] if len(style) else ''} · {' · '.join
 nd = {"Runs": 0, "Wickets": 0, "Wides": 0, "Economy": 2, "Average": 1, "Strike rate": 1}
 tiles([(k, fmt(v, nd.get(k, 1)), "", None, FS_HELP if k == "False shot %" else None)
        for k, v in summary(me).items()], min_w=130, cols=5)
-tiles([(f"{k} per ball", f"{nw[c].sum() / max(len(nw), 1):+.3f}", f"{nw[c].sum():+.1f} total · {len(nw):,} balls",
+tiles([(f"{k} per ball", (f"{nw[c].mean():+.3f}" if nw[c].count() else "–"), f"{nw[c].sum():+.1f} total · {nw[c].count():,} balls",
         pos(nw[c].sum()), DEF[k]) for k, c in [("RAA", "b_raa"), ("WAA", "b_waa"), ("Impact", "b_impact"), ("WPA", "b_wpa")]],
       min_w=170)
+
+if LOCAL_MODE:
+    _lb = me[me.legal == 1]
+    _leg = int(me.legal.sum())
+    _con = int(me.conceded.sum())
+    _f4 = int((_lb.bat_runs == 4).sum())
+    _s6 = int((_lb.bat_runs == 6).sum())
+    _nb = me.loc[me.legal.eq(0) & me.bat_runs.isin([4, 6]), "bat_runs"]
+    _nbe = float(non_boundary_econ(_con, _leg, _f4, _s6, _nb.sum()))
+    _f4 += int(_nb.eq(4).sum())
+    _s6 += int(_nb.eq(6).sum())
+    _bpb = _leg / (_f4 + _s6) if (_f4 + _s6) else np.nan
+    _bp6 = _leg / _s6 if _s6 else np.nan
+    _rh = me[me.bat_hand == "Right"]
+    _lh = me[me.bat_hand == "Left"]
+    _rhe = 6.0 * float(_rh.conceded.sum()) / max(int(_rh.legal.sum()), 1) if _rh.legal.sum() >= 12 else np.nan
+    _lhe = 6.0 * float(_lh.conceded.sum()) / max(int(_lh.legal.sum()), 1) if _lh.legal.sum() >= 12 else np.nan
+    tiles([
+        ("Non-boundary econ", fmt(_nbe, 2), "control between ropes", None, "Economy with 4s and 6s removed — shows dot-ball squeeze between boundaries (<5.00 is strong)"),
+        ("Balls / boundary", fmt(_bpb, 1), f"{_f4 + _s6:,} boundaries conceded", None, "Legal balls bowled per 4 or 6 conceded (higher means better boundary prevention)"),
+        ("Balls / six", fmt(_bp6, 1), f"{_s6:,} sixes conceded", None, "Legal balls bowled per six conceded (higher is better)"),
+        ("RHB vs LHB econ", f"{fmt(_rhe, 2)} / {fmt(_lhe, 2)}", "right vs left-handers", None, "Economy against right-handed batters vs left-handed batters (minimum 12 legal balls each)"),
+    ], min_w=170)
 
 fw = d.loc[mf & (d.wide == 0), ["bowler", "b_raa", "b_waa", "b_impact", "b_wpa"]]  # only what the rankings need
 agg = fw.groupby("bowler", observed=True).agg(n=("b_raa", "size"), raa=("b_raa", "mean"), waa=("b_waa", "mean"),
@@ -103,11 +129,10 @@ else:
 def bowl_table(x, col, order=None):
     x = x.assign(dot=((x.legal == 1) & (x.conceded == 0)).astype(int), raa_nw=x.b_raa.where(x.wide == 0))
     g = x.groupby(col, observed=True)
-    t = pd.DataFrame({"Balls": g.size(), "Runs": g.conceded.sum(), "Wkts": g.bowler_wkt.sum(), "legal": g.legal.sum(),
+    t = pd.DataFrame({"Balls": g.legal.sum(), "Runs": g.conceded.sum(), "Wkts": g.bowler_wkt.sum(), "legal": g.legal.sum(),
                       "dots": g.dot.sum(), "RAA saved/ball": g.raa_nw.mean()})
     t = (t.reindex(order) if order else t.sort_values("Balls", ascending=False)).dropna(subset=["Balls"])
-    t = t[t.Balls > 0]
-    t["% of balls"] = 100 * t.Balls / t.Balls.sum()
+    t["% of balls"] = 100 * t.Balls / t.Balls.sum() if t.Balls.sum() else np.nan
     t["Economy"] = 6 * t.Runs / t.legal.replace(0, np.nan)
     t["Dot %"] = 100 * t.dots / t.legal.replace(0, np.nan)
     t["Balls/wkt"] = t.legal / t.Wkts.replace(0, np.nan)
@@ -119,7 +144,13 @@ NUM = {c: st.column_config.NumberColumn(format="%.1f") for c in ["% of balls", "
 NUM["Economy"] = st.column_config.NumberColumn(format="%.2f")
 NUM["RAA saved/ball"] = st.column_config.NumberColumn(format="%+.3f")
 
-tab_p, tab_ll, tab_s, tab_v = st.tabs(["Profile", "Lines and lengths", "Shot areas", "Variations and wickets"])
+if LOCAL_MODE:
+    tab_p, tab_ll, tab_s, tab_v, tab_log, tab_bp, tab_h2h = st.tabs([
+        "Profile", "Lines and lengths", "Shot areas", "Variations and wickets",
+        "Match log & consistency", "Self-scouting blueprint", "Head-to-head (guardrailed)",
+    ])
+else:
+    tab_p, tab_ll, tab_s, tab_v = st.tabs(["Profile", "Lines and lengths", "Shot areas", "Variations and wickets"])
 
 # ---------------------------------------------------------------- profile (league and year filters only)
 with tab_p:
@@ -130,15 +161,15 @@ with tab_p:
     over = p.balls_before // 6 + 1
     tiles([("RAA saved per ball", f"{pn.b_raa.mean():+.3f}", f"{pn.b_raa.sum():+.1f} total · {len(pn):,} balls",
             pos(pn.b_raa.mean()), DEF["RAA"]),
-           ("Economy", f"{6 * p.conceded.sum() / max(p.legal.sum(), 1):.2f}", f"{int(p.bowler_wkt.sum())} wickets", None, None),
+           ("Economy", fmt(summary(p)["Economy"], 2), f"{int(p.bowler_wkt.sum())} wickets", None, None),
            ("Overs per match", f"{p.legal.sum() / 6 / max(matches, 1):.1f}", f"{matches} innings", None, None),
            ("Usual first over", f"{p.groupby(['match_id', 'innings'], observed=True).balls_before.min().median() // 6 + 1:.0f}",
             "median", None, None)], min_w=150)
 
     a, b = st.columns(2)
     with a:
-        st.markdown("**When he bowls**: share of his balls by over")
-        u = (100 * over.value_counts(normalize=True)).sort_index().rename_axis("over").reset_index(name="pct")
+        st.markdown("**When he bowls**: share of his legal balls by over")
+        u = (100 * over[p.legal.eq(1)].value_counts(normalize=True)).sort_index().rename_axis("over").reset_index(name="pct")
         st.altair_chart(alt.Chart(u).mark_bar(color=BLUE, cornerRadiusEnd=4).encode(
             x=alt.X("over:O", title="Over"), y=alt.Y("pct:Q", title="% of balls"),
             tooltip=["over", alt.Tooltip("pct:Q", format=".1f")]), width="stretch")
@@ -153,6 +184,7 @@ with tab_p:
     bo = p.assign(ball=p.balls_before % 6 + 1).groupby("ball").agg(
         runs=("conceded", "sum"), legal=("legal", "sum"), wk=("bowler_wkt", "sum"),
         dots=("conceded", lambda r: int((r == 0).sum())))
+    bo = bo[bo.legal > 0]
     if len(bo):
         st.markdown("**Ball of the over**: does he start or finish overs better?")
         tiles([(f"Ball {int(b)}", f"{6 * r.runs / max(r.legal, 1):.2f}", f"econ · {int(r.wk)} wkts · {100 * r.dots / max(r.legal, 1):.0f}% dots",
@@ -240,8 +272,8 @@ def delivery_quality(field_balls, x):
         if len(g) < 12:
             continue
         c = g.dropna(subset=["ctrl", "e_ctrl"])
-        rows.append({"Phase": PHASE_LBL.get(name, name), "Plan (economy)": 6 * g.e_runs.mean(),
-                     "Actual economy": 6 * g.conceded.mean(),
+        rows.append({"Phase": PHASE_LBL.get(name, name), "Expected / 6 tagged attempts": 6 * g.e_runs.mean(),
+                     "Cost / 6 tagged attempts": 6 * g.conceded.mean(),
                      "Execution": g.e_runs.sum() / g.conceded.sum() if g.conceded.sum() else np.nan,
                      "False-shot index": (1 - c.ctrl.mean()) / (1 - c.e_ctrl.mean())
                      if len(c) >= 0.5 * len(g) and c.e_ctrl.mean() < 1 else np.nan,
@@ -302,8 +334,8 @@ with tab_s:
                     "average bowler on the same length, line and phase")
         N = st.column_config.NumberColumn
         st.dataframe(dq, width="stretch", column_config={
-            "Plan (economy)": N(format="%.2f", help="Economy an average bowler concedes on his mix of length, line and phase"),
-            "Actual economy": N(format="%.2f"),
+            "Expected / 6 tagged attempts": N(format="%.2f", help="Economy an average bowler concedes on his mix of length, line and phase"),
+            "Cost / 6 tagged attempts": N(format="%.2f"),
             "Execution": N(format="%.2f×", help="Average bowler's runs on the same deliveries ÷ his (above 1.00 = cheaper)"),
             "False-shot index": N(format="%.2f×", help="His false-shot rate ÷ the average on the same deliveries (CA data only)"),
             "Balls": N(format="%d")})
@@ -344,8 +376,173 @@ with tab_v:
         st.altair_chart(alt.Chart(wl).mark_bar(color=BLUE, cornerRadiusEnd=4).encode(
             y=alt.Y("Length:N", sort=LENGTHS, title=None), x="Wickets:Q", tooltip=["Length", "Wickets"]), width="stretch")
 
+if LOCAL_MODE:
+    with tab_log:
+        dates = local_match_dates()
+        me_m = me[["match_id", "innings", "league", "venue", "batting_team", "conceded", "legal", "wide", "bowler_wkt", "b_raa", "b_wpa"]].copy()
+        me_m["venue_n"] = norm_venue_series(me_m["venue"])
+        me_m["opp_n"] = norm_team_series(me_m["batting_team"])
+        for c in ("conceded", "legal", "wide"):
+            me_m[c] = me_m[c].astype("int64")
+        me_m["raa_nw"] = me_m["b_raa"].where(me_m["wide"] == 0, 0.0)
+        me_m["wpa_nw"] = me_m["b_wpa"].where(me_m["wide"] == 0, 0.0)
+        g_log = me_m.groupby(["match_id", "innings"], observed=True).agg(
+            League=("league", "first"), Opponent=("opp_n", "first"), Venue=("venue_n", "first"),
+            Legal=("legal", "sum"), Runs=("conceded", "sum"), Wkts=("bowler_wkt", "sum"),
+            RAA=("raa_nw", "sum"), WPA=("wpa_nw", "sum"),
+        ).reset_index()
+        g_log["Date"] = g_log["match_id"].astype(str).map(dates).fillna("")
+        g_log["Overs"] = g_log["Legal"].apply(lambda b: f"{int(b)//6}.{int(b)%6}")
+        g_log["Econ"] = 6.0 * g_log["Runs"] / g_log["Legal"].replace(0, np.nan)
+        g_log = g_log.sort_values(["Date", "match_id"], ascending=[False, False]).reset_index(drop=True)
+        n_sp = len(g_log)
+        pos_wpa = 100.0 * (g_log["WPA"] > 0).mean() if n_sp else np.nan
+        tight = 100.0 * (g_log[g_log["Legal"] >= 12]["Econ"] <= 7.5).mean() if (g_log["Legal"] >= 12).any() else np.nan
+        w2 = 100.0 * (g_log["Wkts"] >= 2).mean() if n_sp else np.nan
+        tiles([
+            ("Spells in view", f"{n_sp:,}", "", None, None),
+            ("+WPA spells %", fmt(pos_wpa, 1) + "%" if pd.notna(pos_wpa) else "–", "positive win-prob impact", None, None),
+            ("Econ ≤ 7.5 spells %", fmt(tight, 1) + "%" if pd.notna(tight) else "–", "of 2+ over spells", None, None),
+            ("2+ wicket spells %", fmt(w2, 1) + "%" if pd.notna(w2) else "–", f"{int((g_log['Wkts'] >= 2).sum())} multi-wkt spells", None, None),
+        ], min_w=160)
+        if n_sp:
+            st.markdown("**Recent 15 spells WPA**")
+            r15 = g_log.head(15).copy()
+            r15["Label"] = r15["Date"].str.slice(2) + " " + r15["Opponent"].astype(str).str.slice(0, 12)
+            st.altair_chart(
+                alt.Chart(r15).mark_bar(cornerRadiusEnd=4).encode(
+                    x=alt.X("Label:N", sort=r15["Label"].tolist()[::-1], title=None),
+                    y=alt.Y("WPA:Q", title="WPA"),
+                    color=alt.condition(alt.datum.WPA > 0, alt.value("#0ca30c"), alt.value("#d03b3b")),
+                    tooltip=["Date", "League", "Opponent", "Venue", "Overs", "Runs", "Wkts", alt.Tooltip("Econ:Q", format=".2f"), alt.Tooltip("WPA:Q", format="+.3f")],
+                ).properties(height=240),
+                width="stretch",
+            )
+        N_L = st.column_config.NumberColumn
+        st.dataframe(
+            g_log[["Date", "League", "Opponent", "Venue", "Overs", "Runs", "Wkts", "Econ", "RAA", "WPA"]],
+            hide_index=True, width="stretch", height=380,
+            column_config={"Econ": N_L(format="%.2f"), "RAA": N_L("RAA saved", format="%+.1f"), "WPA": N_L(format="%+.3f")},
+        )
+        from html import escape
+        ph_tbl = bowl_table(me, "phase", list(PHASE_LBL)).round(2).to_html()
+        dossier_html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{escape(bow)} — Bowler Dossier</title>
+<style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#111827}}
+h1{{margin:0 0 4px}} .sub{{color:#4b5563;font-size:13px;margin-bottom:14px}}
+.kpi{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}}
+.k{{border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px}} .k b{{display:block;font-size:18px}} .k span{{font-size:11px;color:#6b7280}}
+table{{width:100%;border-collapse:collapse;font-size:13px}} th,td{{border:1px solid #e5e7eb;padding:6px 8px;text-align:left}} th{{background:#f3f4f6}}
+</style></head><body>
+<h1>{escape(bow)} — Bowler Scouting Dossier</h1>
+<div class="sub">{escape(' · '.join(chosen))} · {_leg} legal balls</div>
+<div class="kpi">
+<div class="k"><span>Overs / Wkts</span><b>{_leg//6}.{_leg%6} / {int(me.bowler_wkt.sum())}</b></div>
+<div class="k"><span>Economy / NB Econ</span><b>{6*_con/max(_leg,1):.2f} / {fmt(_nbe,2)}</b></div>
+<div class="k"><span>RAA saved / 100</span><b>{100*float(nw.b_raa.sum())/max(len(nw),1):+.1f}</b></div>
+<div class="k"><span>RHB vs LHB Econ</span><b>{fmt(_rhe,2)} / {fmt(_lhe,2)}</b></div>
+</div>
+<h3>Phase Breakdown</h3>
+{ph_tbl}
+</body></html>"""
+        st.download_button(
+            "Download 1-page bowler dossier (HTML)",
+            data=dossier_html,
+            file_name=f"bowler_dossier_{bow.lower().replace(' ', '_')}.html",
+            mime="text/html",
+        )
+
+    with tab_bp:
+        st.caption("Bowler & coach self-scouting splits over the current filters.")
+        def _bsplit(df_in, grp_col, label_map=None):
+            lb_i = df_in[df_in.legal == 1]
+            lb_g = lb_i.groupby(grp_col, observed=True).agg(
+                Dots=("conceded", lambda s: int((s == 0).sum())),
+                Fours=("bat_runs", lambda s: int((s == 4).sum())),
+                Sixes=("bat_runs", lambda s: int((s == 6).sum())),
+            )
+            nw_i = df_in[df_in.wide == 0].groupby(grp_col, observed=True).agg(
+                NW=("legal", "size"), RAA=("b_raa", "sum"), WPA=("b_wpa", "sum"), WP_balls=("b_wpa","count")
+            )
+            g = df_in.groupby(grp_col, observed=True).agg(
+                Legal=("legal", lambda s: int(s.sum())),
+                Runs=("conceded", lambda s: int(s.sum())),
+                Wkts=("bowler_wkt", "sum"),
+            ).join(lb_g).join(nw_i)
+            g = g[g.Legal > 0].copy()
+            g["Econ"] = 6.0 * g.Runs / g.Legal
+            g["NB Econ"] = non_boundary_econ(g.Runs, g.Legal, g.Fours, g.Sixes, illegal_boundary_runs(df_in, grp_col).reindex(g.index))
+            g["Dot %"] = 100.0 * g.Dots / g.Legal
+            g["Bnd %"] = 100.0 * (g.Fours + g.Sixes) / g.Legal
+            g["Balls/wkt"] = g.Legal / g.Wkts.replace(0, np.nan)
+            g["RAA saved/100"] = 100.0 * g.RAA / g.NW.clip(lower=1)
+            g["WPA/100"] = 100 * g.WPA / g.WP_balls.replace(0,np.nan)
+            if label_map:
+                g.index = g.index.map(lambda k: label_map.get(k, k))
+            return g[["Legal", "Runs", "Wkts", "Econ", "NB Econ", "Dot %", "Bnd %", "Balls/wkt", "RAA saved/100", "WPA/100"]]
+
+        N_BP = st.column_config.NumberColumn
+        CFG_BP = {
+            "Legal": N_BP("Balls"), "Econ": N_BP(format="%.2f"), "NB Econ": N_BP("Non-Bnd Econ", format="%.2f"),
+            "Dot %": N_BP(format="%.1f"), "Bnd %": N_BP(format="%.1f"), "Balls/wkt": N_BP(format="%.1f"),
+            "RAA saved/100": N_BP(format="%+.1f"), "WPA/100": N_BP(format="%+.2f"),
+        }
+        c_i, c_o = st.columns(2)
+        with c_i:
+            st.markdown("**1st Innings (Setting target) vs 2nd Innings (Defending)**")
+            st.dataframe(_bsplit(me, "innings", {1: "1st innings", 2: "2nd innings (Defend)"}),
+                         width="stretch", column_config=CFG_BP)
+        with c_o:
+            st.markdown("**Over-the-wicket vs Round-the-wicket**")
+            if me.side.notna().any():
+                st.dataframe(_bsplit(me.dropna(subset=["side"]), "side"), width="stretch", column_config=CFG_BP)
+            else:
+                st.caption("Over/round the wicket is recorded only in Cricket Australia data.")
+
+        st.markdown("**Stock vs Variations (Boundary vs Non-Boundary Control)**")
+        if me.variation.notna().any():
+            st.dataframe(_bsplit(me.dropna(subset=["variation"]), "variation"), width="stretch", column_config=CFG_BP)
+
+    with tab_h2h:
+        st.caption("Minimum 12 balls shown. Pairs below 18 balls are flagged as small sample; always cross-check with handedness baseline.")
+        lb_m = me[me.legal == 1]
+        lb_h = lb_m.groupby("batter", observed=True).agg(
+            Dots=("conceded", lambda s: int((s == 0).sum())),
+            Fours=("bat_runs", lambda s: int((s == 4).sum())),
+            Sixes=("bat_runs", lambda s: int((s == 6).sum())),
+        )
+        nw_h = me[me.wide == 0].groupby("batter", observed=True).agg(NW=("legal", "size"), RAA=("b_raa", "sum"))
+        h = me.groupby("batter", observed=True).agg(
+            Hand=("bat_hand", lambda s: s.dropna().mode().iloc[0] if len(s.dropna()) else "–"),
+            Balls=("legal", lambda s: int(s.sum())),
+            Runs=("conceded", lambda s: int(s.sum())),
+            Wkts=("bowler_wkt", "sum"),
+        ).join(lb_h).join(nw_h)
+        h["Econ"] = 6.0 * h.Runs / h.Balls.clip(lower=1)
+        h["Dot %"] = 100.0 * h.Dots / h.Balls.clip(lower=1)
+        h["Bnd %"] = 100.0 * (h.Fours + h.Sixes) / h.Balls.clip(lower=1)
+        h["RAA saved/100"] = 100.0 * h.RAA / h.NW.clip(lower=1)
+        h["Sample"] = np.where(h.Balls >= 18, "18+ balls", "Small (12–17)")
+        h_show = h[h.Balls >= 12].sort_values(["Balls", "RAA saved/100"], ascending=[False, False]).reset_index().rename(columns={"batter": "Batter"})
+        N_H = st.column_config.NumberColumn
+        st.dataframe(
+            h_show[["Batter", "Hand", "Sample", "Balls", "Runs", "Wkts", "Econ", "Dot %", "Bnd %", "RAA saved/100"]],
+            hide_index=True, width="stretch", height=360,
+            column_config={"Econ": N_H(format="%.2f"), "Dot %": N_H(format="%.1f"), "Bnd %": N_H(format="%.1f"), "RAA saved/100": N_H(format="%+.1f")},
+        )
+        if len(h):
+            pick_bt = st.selectbox("Check specific batter (with handedness fallback)", sorted(h.index.tolist()))
+            r_bt = h.loc[pick_bt]
+            hb = nw[nw.bat_hand == r_bt.Hand]
+            hb_r100 = 100.0 * float(hb.b_raa.sum()) / len(hb) if len(hb) else np.nan
+            tiles([
+                (f"vs {pick_bt}", f"{int(r_bt.Balls)} balls", f"{int(r_bt.Runs)} runs · {int(r_bt.Wkts)} wkts · Econ {r_bt.Econ:.2f}", None, None),
+                ("H2H RAA saved/100", f"{r_bt['RAA saved/100']:+.1f}", "18+ balls" if r_bt.Balls >= 18 else "Tiny sample — use hand baseline", signed(r_bt["RAA saved/100"]), None),
+                (f"Baseline vs {r_bt.Hand}-handers", f"{hb_r100:+.1f}" if pd.notna(hb_r100) else "–", f"{len(hb):,} balls vs {r_bt.Hand}", signed(hb_r100) if pd.notna(hb_r100) else None, None),
+            ], min_w=190)
+
 st.caption("Economy, average and strike rate count legal balls; runs conceded include wides and no-balls but not byes or leg byes. RAA, WAA, "
            "Impact and WPA follow the season tables (wides left out). Line, length, delivery type, shot and shot area "
            "are read from the commentary; false shots, over/round the wicket, 'in the air', the wagon wheel and the catch map come only from Cricket "
            "Australia's records. Speed, swing angle and exact pitch position are not in public commentary.")
+st.page_link("views/glossary.py", label="Plain-English Metrics guide & good-number benchmarks", icon=":material/menu_book:")
 footer()

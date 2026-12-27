@@ -4,7 +4,7 @@ import streamlit as st
 from lib import batters, bowler_kind, recommend, footer, header, tiles, BLUE
 
 header("Who bats next", "Set the match state and the bowlers who still have overs left. Every batter still to come "
-       "is ranked on phase fit, how he matches up against those exact bowlers, and safety. Treat it as advice, "
+       "is ranked on phase fit, how he matches up against the styles and lengths of those bowlers, and safety. Treat it as advice, "
        "not an optimum.", eyebrow="Match day")
 
 names, kinds = batters(), bowler_kind()
@@ -26,9 +26,19 @@ with r:
         "Overs left": st.column_config.NumberColumn(min_value=0, max_value=4, step=1, required=True)})
 
 bowlers = [(b, int(o)) for b, o in ed.dropna().itertuples(index=False) if b in kinds]
+bowlers = [(b, o) for b, o in bowlers if o > 0]
+if len({b for b,_ in bowlers}) != len(bowlers):
+    st.warning("Enter each bowler once.")
+    st.stop()
+if sum(o for _,o in bowlers) > 20 - over:
+    st.warning("Planned overs exceed the remaining overs. Edit the allocation.")
+    st.stop()
+if bowlers and sum(o for _,o in bowlers) < 20 - over:
+    st.info("Partial coverage. Matchup weights reflect the listed overs only.")
 if not cands or not bowlers:
-    st.caption("Add at least one batter and one bowler.")
+    st.caption("Add a batter and a bowler with positive overs remaining.")
 else:
+    st.caption("Historical 2020–24 profiles. Missing matchup edges use the neutral baseline.")
     res = recommend(cands, over, bowlers, need)
     top = res.iloc[0]
     tiles([("Send in", top.Batter, f"score {top.Score:+.0f}", None, None),

@@ -26,7 +26,7 @@ DIV_MID = "#383835"                           # neutral grey midpoint for diverg
 
 CSS = f"""
 <style>
-.block-container {{padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1280px;}}
+.block-container {{padding-top: 3.1rem; padding-bottom: 3rem; max-width: 1280px;}}
 h1 {{font-size: 2.1rem !important; letter-spacing: -0.01em;}}
 .app-sub {{color: {INK2}; font-size: 1.02rem; margin: -0.6rem 0 1.2rem 0; max-width: 62rem;}}
 .app-eyebrow {{color: {MUTED}; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; margin-bottom: .2rem;}}
@@ -69,6 +69,11 @@ def _csv(path, mtime):  # mtime is part of the cache key: a refreshed file is re
 
 def data(name):
     p = DATA / name
+    return _csv(p, p.stat().st_mtime)
+
+
+def pillar_csv(subdir, name):
+    p = DATA / "pillars" / subdir / name
     return _csv(p, p.stat().st_mtime)
 
 
@@ -206,6 +211,269 @@ def balls():
     return _parquet(p, p.stat().st_mtime) if p else None
 
 
+def is_local():
+    """True only when running on the local machine with app/data/balls.parquet (never on hosted Cloud)."""
+    return (DATA / "balls.parquet").exists()
+
+
+@st.cache_data(max_entries=2)
+def _match_dates_cached(db_path_str, mtime):
+    import sqlite3
+    con = sqlite3.connect(db_path_str)
+    try:
+        rows = con.execute("SELECT match_id, MIN(start_date) FROM t20_ball_metrics GROUP BY match_id").fetchall()
+        return {m: str(dt)[:10] for m, dt in rows if dt}
+    finally:
+        con.close()
+
+
+def local_match_dates():
+    """Map match_id -> YYYY-MM-DD from the local SQLite database if present, else {}."""
+    import os
+    db = Path(os.environ.get("CRICKET_DB", str(ROOT.parent / "bcci_commentary" / "cricket.db")))
+    if not db.exists():
+        return {}
+    return _match_dates_cached(str(db), db.stat().st_mtime)
+
+
+@st.cache_data(max_entries=1)
+def _match_teams_cached(mtime):
+    d = balls()
+    if d is None:
+        return {}
+    pairs = d[["match_id", "batting_team"]].dropna().drop_duplicates()
+    out_map = {}
+    for m, t in zip(pairs["match_id"], pairs["batting_team"]):
+        out_map.setdefault(m, set()).add(t)
+    return out_map
+
+
+def match_teams_map():
+    """Map match_id -> set of batting_team names in that match."""
+    p = balls_path()
+    return _match_teams_cached(p.stat().st_mtime) if p else {}
+
+
+def attach_bowling_team(df):
+    """Add `bowling_team` column to a sliced DataFrame using match_teams_map()."""
+    tmap = match_teams_map()
+    bt = df["batting_team"].astype(str)
+    bow_t = []
+    for m, t in zip(df["match_id"], bt):
+        opts = tmap.get(m)
+        if not opts:
+            bow_t.append(None)
+        else:
+            other = [x for x in opts if x != t]
+            bow_t.append(other[0] if other else None)
+    return df.assign(bowling_team=bow_t)
+
+
+def non_boundary_sr(runs, balls_n, fours, sixes):
+    """Strike rate with fours and sixes removed (scoring rate between the ropes)."""
+    nb_b = balls_n - fours - sixes
+    nb_r = runs - 4 * fours - 6 * sixes
+    return np.where(nb_b > 0, 100.0 * nb_r / np.where(nb_b > 0, nb_b, 1), np.nan)
+
+
+def dismissal_events(d, mask):
+    """Keep wickets on their real delivery. A victim may have faced zero balls."""
+    events = d.loc[mask & d.team_wkt.eq(1), ["match_id","batter_key","out_key"]].copy()
+    events["victim"] = events.out_key.astype("string").fillna(events.batter_key.astype("string"))
+    return events
+
+
+def illegal_boundary_runs(frame, group):
+    """Off-bat boundary runs on no-balls. Keep the penalty in the numerator."""
+    runs = frame.bat_runs.where(frame.legal.eq(0) & frame.bat_runs.isin([4, 6]), 0)
+    return runs.groupby(frame[group], observed=True).sum()
+
+
+def non_boundary_econ(conceded, legal_n, fours, sixes, illegal_runs=0):
+    """Bowling economy with boundary deliveries (fours and sixes) removed."""
+    nb_b = legal_n - fours - sixes
+    nb_r = conceded - 4 * fours - 6 * sixes - illegal_runs
+    return np.where(nb_b > 0, 6.0 * nb_r / np.where(nb_b > 0, nb_b, 1), np.nan)
+
+
+TEAM_ALIASES = {
+    "Royal Challengers Bangalore": "Royal Challengers Bengaluru",
+    "Kings XI Punjab": "Punjab Kings",
+    "Delhi Daredevils": "Delhi Capitals",
+    "Rising Pune Supergiant": "Rising Pune Supergiants",
+    "Pune Warriors": "Pune Warriors India",
+}
+
+VENUE_ALIASES = {
+    "M Chinnaswamy Stadium, Bangalore": "M.Chinnaswamy Stadium, Bengaluru",
+    "MA Chidambaram Stadium": "MA Chidambaram Stadium, Chepauk, Chennai",
+    "Rajiv Gandhi International Stadium, Uppal": "Rajiv Gandhi International Stadium, Hyderabad",
+    "Feroz Shah Kotla, Delhi": "Arun Jaitley Stadium, New Delhi",
+    "Sardar Patel Stadium, Motera, Ahmedabad": "Narendra Modi Stadium, Ahmedabad",
+    "IS Bindra Stadium, Mohali": "Punjab Cricket Association IS Bindra Stadium, Mohali",
+    "Inderjit Singh Bindra Stadium, Mohali": "Punjab Cricket Association IS Bindra Stadium, Mohali",
+    "Punjab Cricket Association Stadium, Mohali": "Punjab Cricket Association IS Bindra Stadium, Mohali",
+    "Punjab Cricket Association Stadium, Mohali, Chandigarh": "Punjab Cricket Association IS Bindra Stadium, Mohali",
+}
+
+
+def norm_team_series(s):
+    """Normalize franchise rebrands (RCB, PBKS, DC, RPS, PWI) while keeping nulls intact."""
+    out_s = s.astype(object)
+    return out_s.where(out_s.isna(), out_s.astype(str).replace(TEAM_ALIASES))
+
+
+def norm_venue_series(s):
+    """Normalize split stadium spellings across Cricsheet/BCCI/CA feeds while keeping nulls intact."""
+    out_s = s.astype(object)
+    return out_s.where(out_s.isna(), out_s.astype(str).replace(VENUE_ALIASES))
+
+
+@st.cache_data(max_entries=2)
+def _entry_wkts_cached(db_path_str, mtime):
+    import sqlite3
+    con = sqlite3.connect(db_path_str)
+    try:
+        rows = con.execute(
+            "SELECT match_id, innings, batter_key, MIN(wkts_before) FROM t20_ball_metrics GROUP BY match_id, innings, batter_key"
+        ).fetchall()
+        return {(m, int(i), bk): int(w) for m, i, bk, w in rows if w is not None}
+    finally:
+        con.close()
+
+
+def local_entry_wkts():
+    """Map (match_id, innings, batter_key) -> wickets down when the batter arrived, from local DB if present."""
+    import os
+    db = Path(os.environ.get("CRICKET_DB", str(ROOT.parent / "bcci_commentary" / "cricket.db")))
+    if not db.exists():
+        return {}
+    return _entry_wkts_cached(str(db), db.stat().st_mtime)
+
+
+@st.cache_data(max_entries=2)
+def _par_table_cached(db_path_str, mtime):
+    import sqlite3
+    con = sqlite3.connect(db_path_str)
+    try:
+        df = pd.read_sql("SELECT match_id, league, year, venue, ground, start_date, first_total, won_batting_first, par, clean, balls1, balls2, lam FROM t20_par", con)
+        return df
+    finally:
+        con.close()
+
+
+def local_par_table():
+    """Load t20_par table from local SQLite DB if present, else empty DataFrame."""
+    import os
+    db = Path(os.environ.get("CRICKET_DB", str(ROOT.parent / "bcci_commentary" / "cricket.db")))
+    if not db.exists():
+        return pd.DataFrame()
+    return _par_table_cached(str(db), db.stat().st_mtime)
+
+
+def build_dynamic_field_html(bat_name, df_bat, hand_str):
+    """Build an interactive bowler's-end SVG field plan from filtered balls.parquet rows for any batter."""
+    import json
+    from html import escape
+    zone_map = {
+        "Fine leg": "1", "Square leg": "2", "Mid wicket": "3", "Long on": "4",
+        "Long off": "5", "Cover": "6", "Point": "7", "Third man": "8",
+    }
+    z_df = df_bat.dropna(subset=["zone"]).copy()
+    z_df["zid"] = z_df["zone"].astype(str).map(zone_map)
+    z_df = z_df[z_df["zid"].notna()]
+    tot_runs = max(float(z_df["bat_runs"].sum()), 1.0)
+    wagon = {}
+    outs = {}
+    for zid in [str(i) for i in range(1, 9)]:
+        sub_z = z_df[z_df["zid"] == zid]
+        wagon[zid] = round(100.0 * float(sub_z["bat_runs"].sum()) / tot_runs, 1)
+        n_c = int(((sub_z["out"] == 1) & (sub_z["dismissal"] == "Caught")).sum())
+        if n_c > 0:
+            outs[zid] = n_c
+
+    def _plan_str(k_name):
+        sub_k = df_bat[df_bat["kind"] == k_name]
+        if len(sub_k) < 15:
+            return "insufficient sample"
+        if "match_id" not in sub_k:
+            return "insufficient sample"
+        cells = sub_k.groupby(["length","line"], observed=True).agg(
+            balls=("raa","size"), games=("match_id","nunique"), rate=("raa","mean"))
+        cells = cells[(cells.balls>=15) & (cells.games>=3)]
+        if cells.empty:
+            return "insufficient joint sample"
+        length, line = cells.rate.idxmin()
+        row = cells.loc[(length,line)]
+        return f"{length} · {line} ({row.balls:.0f} balls, {row.games:.0f} matches, {100*row.rate:+.0f} RAA/100)"
+
+    phases = set(df_bat["phase"].dropna()) if "phase" in df_bat else set()
+    pace_li = df_bat[(df_bat["kind"] == "pace") & df_bat["line"].notna()].groupby("line", observed=True).agg(b=("raa", "size"), r=("raa", "mean"))
+    pace_li = pace_li[pace_li.b >= 10]
+    weak_line = pace_li.r.idxmin() if len(pace_li) else "Outside off"
+    weak_dir = {
+        "Outside off": "OUTSIDE_OFFSTUMP", "Wide off": "WIDE_OUTSIDE_OFFSTUMP",
+        "Stumps": "ON_THE_STUMPS", "Leg": "DOWN_LEG", "Wide leg": "DOWN_LEG",
+    }.get(str(weak_line), "OUTSIDE_OFFSTUMP")
+
+    payload = {
+        "hand": "LHB" if hand_str == "Left" else "RHB",
+        "wagon": wagon,
+        "outside": (2 if "PP" in phases else 5) if len(phases)==1 else 0,
+        "outs": outs,
+        "plan_pace": _plan_str("pace"),
+        "plan_spin": _plan_str("spin"),
+        "weak_dir_pace": weak_dir,
+    }
+    p_json = json.dumps(payload)
+    title_txt = escape(f"{bat_name} · {len(df_bat):,} balls")
+    return f"""<div style="font-family:system-ui,Arial;max-width:560px;margin:auto;background:#0d1a2b;color:#e5e7eb;padding:14px;border-radius:12px">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">
+<span style="font-weight:700;font-size:15px">{title_txt}</span>
+<span style="color:#94a3b8;font-size:13px">{payload['hand']}</span>
+<label style="margin-left:auto;font-size:13px;color:#cbd5e1;cursor:pointer"><input type="checkbox" id="showOuts" checked> show illustrative catch sectors</label></div>
+<svg id="fld" viewBox="0 0 520 560" style="width:100%"></svg>
+<div style="display:flex;gap:16px;font-size:12px;margin:2px 0 4px 6px">
+<span><span style="color:#ffd23f">&#9679;</span> boundary rider</span>
+<span><span style="color:#4ade80">&#9679;</span> saver / deep</span>
+<span><span style="color:#f87171">&#9679;</span> catcher (weak zone)</span></div>
+<div id="plan" style="margin-top:4px;font-size:13.5px;line-height:1.5"></div>
+<div style="margin-top:5px;color:#7c8aa0;font-size:11px">Illustrative placements for a single phase. Mixed phases show scoring sectors only. Seen from bowler's end: WK at top, B = bowler at bottom.</div></div>
+<script>
+const p={p_json};
+const ZA={{1:-157.5,2:-112.5,3:-67.5,4:-22.5,5:22.5,6:67.5,7:112.5,8:157.5}};
+const ZN={{1:"fine leg",2:"square leg",3:"mid-wkt",4:"long-on",5:"long-off",6:"cover",7:"point",8:"third man"}};
+const CX=260, CY=270, R=190;
+function P2(a,f){{a=(a+180)*Math.PI/180;return [CX+Math.sin(a)*f*R, CY-Math.cos(a)*f*R];}}
+function draw(){{
+ const mir=(p.hand==="LHB")?-1:1, w=p.wagon, mx=Math.max(...Object.values(w), 1);
+ let s=`<circle cx=${{CX}} cy=${{CY}} r=${{R}} fill="#0f1620" stroke="#fff" stroke-width=3 />`;
+ for(let z=1;z<=8;z++){{const a=ZA[z]*mir,[x0,y0]=P2(a-22.5,1),[x1,y1]=P2(a+22.5,1);
+   s+=`<path d="M${{CX}} ${{CY}} L${{x0.toFixed(1)}} ${{y0.toFixed(1)}} A${{R}} ${{R}} 0 0 1 ${{x1.toFixed(1)}} ${{y1.toFixed(1)}} Z" fill="#f2b807" opacity=${{(0.05+w[z]/mx*0.5).toFixed(2)}} />`;}}
+ for(let k=0;k<8;k++){{const t=k*45*Math.PI/180;s+=`<line x1=${{CX}} y1=${{CY}} x2=${{(CX+Math.sin(t)*R).toFixed(1)}} y2=${{(CY-Math.cos(t)*R).toFixed(1)}} stroke="#fff" stroke-width=1 opacity=.35 />`;}}
+ s+=`<circle cx=${{CX}} cy=${{CY}} r=${{R*0.55}} fill="none" stroke="#fff" stroke-width=1 stroke-dasharray="4 4" opacity=.32 />`;
+ for(let z=1;z<=8;z++){{const[x,y]=P2(ZA[z]*mir,1.17);
+   s+=`<text x=${{x.toFixed(0)}} y=${{(y-3).toFixed(0)}} font-size=11 fill="#fff" text-anchor="middle">${{ZN[z]}}</text>`;
+   s+=`<text x=${{x.toFixed(0)}} y=${{(y+11).toFixed(0)}} font-size=11 font-weight=700 fill="#ffd23f" text-anchor="middle">${{w[z]}}%</text>`;}}
+ s+=`<rect x=${{CX-10}} y=${{CY-36}} width=20 height=72 rx=2 fill="#c9a86a" opacity=.9 />`;
+ [[180,"WK"],[0,"B"]].forEach(([a,t])=>{{const[x,y]=P2(a,0.40);
+   s+=`<circle cx=${{x.toFixed(0)}} cy=${{y.toFixed(0)}} r=9 fill="#e2e8f0"/><text x=${{x.toFixed(0)}} y=${{(y+3.5).toFixed(0)}} font-size=8.5 font-weight=700 fill="#0d1a2b" text-anchor="middle">${{t}}</text>`;}});
+ const zs=Object.keys(w).map(Number).sort((a,b)=>w[b]-w[a]), F=[];
+ if(p.outside)zs.forEach((z,i)=>F.push({{a:ZA[z]*mir,f:i<p.outside?0.85:0.46,c:i<p.outside?"#ffd23f":"#4ade80"}}));
+ const wl={{"OUTSIDE_OFFSTUMP":[155,0.44],"WIDE_OUTSIDE_OFFSTUMP":[125,0.42],"ON_THE_STUMPS":[-25,0.30],"DOWN_LEG":[-155,0.44]}}[p.weak_dir_pace];
+ if(wl && p.outside)F.push({{a:wl[0]*mir,f:wl[1],c:"#f87171"}});
+ if(document.getElementById("showOuts").checked && p.outs){{
+   for(let z=1;z<=8;z++){{const n=p.outs[z]||0;
+     for(let i=0;i<n;i++){{const aj=ZA[z]*mir + (((i*67+z*31)%35)-17); const rf=0.44+(((i*53+z*19)%50)/100);
+       const[x,y]=P2(aj,rf); s+=`<circle cx=${{x.toFixed(1)}} cy=${{y.toFixed(1)}} r=3.2 fill="#ff6b6b" stroke="#fff" stroke-width=0.4 opacity=0.85 />`;}}}}}}
+ F.forEach(f=>{{const[x,y]=P2(f.a,f.f);s+=`<circle cx=${{x.toFixed(0)}} cy=${{y.toFixed(0)}} r=9 fill=${{f.c}} stroke="#0d1a2b" stroke-width=1.5 />`;}});
+ document.getElementById("fld").innerHTML=s;
+ document.getElementById("plan").innerHTML=`<b style="color:#f2b807">Lowest observed joint RAA</b> &nbsp; vs pace: <span style="color:#fca5a5">${{p.plan_pace}}</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; vs spin: <span style="color:#fca5a5">${{p.plan_spin}}</span>`;
+}}
+document.getElementById("showOuts").onchange=draw; draw();
+</script>"""
+
+
 def tiles(items, min_w=120, cols=None):
     """Stat strip: items are (label, value, sub, colour, tooltip). `cols` fixes the count per row on wide
     screens (it falls back to wrapping on narrow ones); colour is only for signed deltas and status."""
@@ -268,6 +536,9 @@ def pitch_map(cells, metric, fmt, mid, good_high=True, sequential=False, left_ha
     flip = -1 if left_handed else 1
     c = cells.assign(length=cells.length.astype(str), line=cells.line.astype(str))
     c = c[c.length.isin(list(LEN_M)) & c.line.isin(list(LINE_M))].copy()
+    if c.empty:
+        st.caption("No pitch-map cells meet the current filters and minimum sample.")
+        return
     c["y"], c["y2"] = c.length.map(lambda l: LEN_M[l][0]), c.length.map(lambda l: LEN_M[l][1])
     xa, xb = c.line.map(lambda l: LINE_M[l][0] * flip), c.line.map(lambda l: LINE_M[l][1] * flip)
     c["x"], c["x2"] = np.minimum(xa, xb), np.maximum(xa, xb)
@@ -411,3 +682,52 @@ def outcome_bars(x, by, order):
                         legend=alt.Legend(orient="top")),
         order="rank:Q", tooltip=[by, "outcome", alt.Tooltip("pct:Q", format=".1f"), "n"]).properties(height=34 * len(order) + 40),
         width="stretch")
+
+
+def build_printable_brief_html(title, subtitle, kpis, sections, footnote=None):
+    """Build a standalone, print-ready 1-page HTML brief for GMs and coaches (zero external assets)."""
+    from html import escape
+
+    kpi_html = "".join(
+        f"<div class='kpi'><div class='k-l'>{escape(str(lbl))}</div>"
+        f"<div class='k-v'>{escape(str(val))}</div>"
+        f"<div class='k-s'>{escape(str(sub))}</div></div>"
+        for lbl, val, sub in kpis
+    )
+
+    sec_parts = []
+    for heading, note, df in sections:
+        tbl = df.to_html(index=False, border=0, classes="tbl", na_rep="—")
+        note_html = f"<p class='note'>{escape(str(note))}</p>" if note else ""
+        sec_parts.append(f"<section><h2>{escape(str(heading))}</h2>{note_html}{tbl}</section>")
+
+    foot = escape(str(footnote)) if footnote else "Jagadish Alavala · T20 Franchise Analytics War Room"
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{escape(str(title))}</title>
+<style>
+  @page {{ margin: 14mm; }}
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111827; margin: 0; padding: 24px 28px; background: #ffffff; line-height: 1.4; }}
+  .eyebrow {{ font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: #6b7280; margin-bottom: 4px; }}
+  h1 {{ font-size: 22px; margin: 0 0 4px 0; color: #0f172a; }}
+  .sub {{ font-size: 13px; color: #475569; margin: 0 0 16px 0; }}
+  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }}
+  .kpi {{ border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; background: #f8fafc; }}
+  .k-l {{ font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; }}
+  .k-v {{ font-size: 18px; font-weight: 700; color: #0f172a; margin: 2px 0; }}
+  .k-s {{ font-size: 11px; color: #475569; }}
+  section {{ margin-bottom: 18px; break-inside: avoid; }}
+  h2 {{ font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: #1e293b; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin: 0 0 6px 0; }}
+  .note {{ font-size: 12px; color: #475569; margin: 0 0 8px 0; }}
+  table.tbl {{ width: 100%; border-collapse: collapse; font-size: 11.5px; }}
+  table.tbl th {{ text-align: left; background: #f1f5f9; color: #0f172a; padding: 6px 8px; border-bottom: 1.5px solid #cbd5e1; font-weight: 600; }}
+  table.tbl td {{ padding: 5px 8px; border-bottom: 1px solid #e2e8f0; }}
+  table.tbl tr:nth-child(even) td {{ background: #fafafa; }}
+  footer {{ margin-top: 20px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #64748b; }}
+</style></head><body>
+  <div class="eyebrow">T20 Franchise Analytics War Room · Printable Brief</div>
+  <h1>{escape(str(title))}</h1>
+  <p class="sub">{escape(str(subtitle))}</p>
+  <div class="kpis">{kpi_html}</div>
+  {"".join(sec_parts)}
+  <footer>{foot}</footer>
+</body></html>"""

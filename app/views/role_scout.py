@@ -19,7 +19,7 @@ BOWL_ROLES = {
 
 header(
     "Role and replacement scout",
-    "Find phase specialists and statistical replacements across all 11 leagues (IPL, SMAT, BBL, Blast, CPL, ILT20, MLC…).",
+    "Find phase specialists and statistical replacements across all available competitions (IPL, SMAT, BBL, Blast, CPL, ILT20, MLC…).",
     eyebrow="Squad and auction",
 )
 
@@ -34,7 +34,7 @@ c1, c2, c3, c4 = st.columns([1.1, 1.8, 1.5, 1.5])
 side = c1.radio("Discipline", ["Batting", "Bowling"], horizontal=True)
 role_map = BAT_ROLES if side == "Batting" else BOWL_ROLES
 role = c2.selectbox("Role / phase", list(role_map))
-lg = c3.multiselect("Leagues", sorted(d.league.cat.categories), placeholder="All 11 leagues")
+lg = c3.multiselect("Leagues", sorted(d.league.cat.categories), placeholder="All available competitions")
 yrs = c4.slider("Seasons", y0, y1, (max(y0, y1 - 2), y1))
 
 f1, f2, f3 = st.columns([1.2, 1.4, 1.4])
@@ -128,6 +128,7 @@ if side == "Batting":
 
     # Replacement similarity finder
     st.markdown("#### Find a statistical replacement")
+    st.caption("Similarity is 100 / (1 + standardized distance). Higher scores indicate closer historical profiles. Future performance is uncertain.")
     feat_cols = ["SR", "Boundary %", "Dot %", "RAA/100", "WPA/100"]
     sim_df = ranked.dropna(subset=feat_cols).set_index("Player")
     if len(sim_df) >= 5:
@@ -136,11 +137,11 @@ if side == "Batting":
         Z = (X - X.mean()) / X.std().replace(0, 1.0)
         dist = np.sqrt(((Z - Z.loc[target]) ** 2).sum(axis=1))
         sim_score = (100 / (1 + dist)).round(1)
-        out_sim = sim_df.assign(**{"Match %": sim_score}).drop(index=target).sort_values("Match %", ascending=False).head(10).reset_index()
+        out_sim = sim_df.assign(**{"Similarity": sim_score}).drop(index=target).sort_values("Similarity", ascending=False).head(10).reset_index()
         st.dataframe(
-            out_sim[["Player", "Match %", "Leagues", "Balls", "SR", "Boundary %", "Dot %", "RAA/100", "WPA/100"]],
+            out_sim[["Player", "Similarity", "Leagues", "Balls", "SR", "Boundary %", "Dot %", "RAA/100", "WPA/100"]],
             hide_index=True, width="stretch",
-            column_config={"Match %": N(format="%.1f%%"), "SR": N(format="%.1f"), "Boundary %": N(format="%.1f"),
+            column_config={"Similarity": N(format="%.1f"), "SR": N(format="%.1f"), "Boundary %": N(format="%.1f"),
                            "Dot %": N(format="%.1f"), "RAA/100": N(format="%+.1f"), "WPA/100": N(format="%+.2f")},
         )
 
@@ -236,6 +237,7 @@ else:
     st.altair_chart((dots + lbl).properties(height=360).interactive(), width="stretch")
 
     st.markdown("#### Find a statistical replacement")
+    st.caption("Similarity is 100 / (1 + standardized distance). Higher scores indicate closer historical profiles. Future performance is uncertain.")
     feat_cols = ["Econ", "Dot %", "Boundary %", "RAA saved/100", "WPA/100"]
     sim_df = ranked.dropna(subset=feat_cols).set_index("Player")
     if len(sim_df) >= 5:
@@ -244,11 +246,11 @@ else:
         Z = (X - X.mean()) / X.std().replace(0, 1.0)
         dist = np.sqrt(((Z - Z.loc[target]) ** 2).sum(axis=1))
         sim_score = (100 / (1 + dist)).round(1)
-        out_sim = sim_df.assign(**{"Match %": sim_score}).drop(index=target).sort_values("Match %", ascending=False).head(10).reset_index()
+        out_sim = sim_df.assign(**{"Similarity": sim_score}).drop(index=target).sort_values("Similarity", ascending=False).head(10).reset_index()
         st.dataframe(
-            out_sim[["Player", "Match %", "Style", "Leagues", "Legal", "Econ", "Dot %", "RAA saved/100", "WPA/100"]],
+            out_sim[["Player", "Similarity", "Style", "Leagues", "Legal", "Econ", "Dot %", "RAA saved/100", "WPA/100"]],
             hide_index=True, width="stretch",
-            column_config={"Match %": N(format="%.1f%%"), "Legal": N("Balls"), "Econ": N(format="%.2f"),
+            column_config={"Similarity": N(format="%.1f"), "Legal": N("Balls"), "Econ": N(format="%.2f"),
                            "Dot %": N(format="%.1f"), "RAA saved/100": N(format="%+.1f"), "WPA/100": N(format="%+.2f")},
         )
 

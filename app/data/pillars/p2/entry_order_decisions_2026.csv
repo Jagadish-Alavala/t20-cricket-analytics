@@ -1,0 +1,41 @@
+team,scenario_id,scenario_label,over,phase,horizon_balls,template_batter,template_hand,template_exp_val,recommended_batter,recommended_hand,recommended_exp_val,float_decision,exp_gain_runs,gain_ci_low,gain_ci_high,handedness_switch
+GT,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Nishant Sindhu,Left,-1.01,Washington Sundar,Left,7.41,FLOAT_UP,8.42,7.58,9.24,0
+KKR,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Rovman Powell,Right,3.74,Rinku Singh,Left,10.6,FLOAT_UP,6.87,6.21,7.51,1
+CSK,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Urvil Patel,Right,-2.26,Dewald Brevis,Right,4.13,FLOAT_UP,6.38,5.47,7.15,0
+LSG,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Ayush Badoni,Right,0.68,Nicholas Pooran,Left,6.48,FLOAT_UP,5.8,4.95,6.6,1
+LSG,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Rishabh Pant,Left,-0.92,Nicholas Pooran,Left,4.74,FLOAT_UP,5.67,5.01,6.41,0
+MI,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Will Jacks,Right,-1.39,Sherfane Rutherford,Left,3.65,FLOAT_UP,5.05,4.34,5.85,1
+SRH,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Shivang Kumar,Right,-2.76,Salil Arora,Right,2.19,FLOAT_UP,4.95,4.28,5.65,0
+DC,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Sameer Rizvi,Right,-4.47,David Miller,Left,-0.11,FLOAT_UP,4.36,3.48,5.26,1
+CSK,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Kartik Sharma,Right,-2.11,Shivam Dube,Left,2.01,FLOAT_UP,4.12,3.4,4.71,1
+RCB,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Krunal Pandya,Left,-1.26,Tim David,Right,1.89,FLOAT_UP,3.15,2.44,3.92,1
+DC,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Tristan Stubbs,Right,0.4,Ashutosh Sharma,Right,3.32,FLOAT_UP,2.92,2.22,3.67,0
+DC,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Axar Patel,Left,2.59,Ashutosh Sharma,Right,5.3,FLOAT_UP,2.71,2.09,3.39,1
+GT,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Washington Sundar,Left,0.19,Rahul Tewatia,Left,2.76,FLOAT_UP,2.56,1.85,3.3,0
+PBKS,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Marcus Stoinis,Right,7.39,Shashank Singh,Right,9.95,FLOAT_UP,2.55,1.86,3.21,0
+CSK,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Sarfaraz Khan,Right,2.22,Shivam Dube,Left,4.7,FLOAT_UP,2.48,1.68,3.22,1
+LSG,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Ayush Badoni,Right,-0.91,Abdul Samad,Right,1.52,FLOAT_UP,2.43,1.65,3.17,0
+CSK,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Urvil Patel,Right,1.87,Sarfaraz Khan,Right,3.98,FLOAT_UP,2.11,1.32,2.91,0
+RR,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Donovan Ferreira,Right,2.23,Shimron Hetmyer,Left,4.07,FLOAT_UP,1.84,1.19,2.47,1
+DC,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Sameer Rizvi,Right,2.59,Ashutosh Sharma,Right,4.36,FLOAT_UP,1.77,0.99,2.58,0
+GT,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Nishant Sindhu,Left,-0.57,Jason Holder,Right,1.15,FLOAT_UP,1.72,0.84,2.51,1
+PBKS,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Suryansh Shedge,Right,2.51,Shashank Singh,Right,3.55,FLOAT_UP,1.04,0.28,1.86,0
+RR,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Riyan Parag,Right,1.44,Shimron Hetmyer,Left,2.12,FLOAT_UP,0.69,-0.13,1.48,1
+RR,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Ravindra Jadeja,Left,-0.11,Jofra Archer,Right,0.56,FLOAT_UP,0.67,0.01,1.42,1
+KKR,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Angkrish Raghuvanshi,Right,0.99,Ramandeep Singh,Right,1.38,FLOAT_UP,0.39,-0.42,1.25,0
+PBKS,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Suryansh Shedge,Right,3.66,Marcus Stoinis,Right,4.05,FLOAT_UP,0.39,-0.45,1.21,0
+KKR,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Angkrish Raghuvanshi,Right,5.06,Rinku Singh,Left,5.3,FLOAT_UP,0.24,-0.59,1.07,1
+MI,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Suryakumar Yadav,Right,5.31,Tilak Varma,Left,5.33,FLOAT_UP,0.03,-0.85,0.78,1
+GT,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Rahul Tewatia,Left,1.69,Rahul Tewatia,Left,1.69,HOLD_TEMPLATE,0.0,0.0,0.0,0
+KKR,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Cameron Green,Right,4.18,Cameron Green,Right,4.18,HOLD_TEMPLATE,0.0,0.0,0.0,0
+LSG,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Nicholas Pooran,Left,4.68,Nicholas Pooran,Left,4.68,HOLD_TEMPLATE,0.0,0.0,0.0,0
+MI,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Suryakumar Yadav,Right,4.22,Suryakumar Yadav,Right,4.22,HOLD_TEMPLATE,0.0,0.0,0.0,0
+MI,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Tilak Varma,Left,2.34,Tilak Varma,Left,2.34,HOLD_TEMPLATE,0.0,0.0,0.0,0
+PBKS,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Shreyas Iyer,Right,7.79,Shreyas Iyer,Right,7.79,HOLD_TEMPLATE,0.0,0.0,0.0,0
+RCB,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Rajat Patidar,Right,1.75,Rajat Patidar,Right,1.75,HOLD_TEMPLATE,0.0,0.0,0.0,0
+RCB,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Rajat Patidar,Right,9.05,Rajat Patidar,Right,9.05,HOLD_TEMPLATE,0.0,0.0,0.0,0
+RCB,Death_Surge,"Over 16, 4 down (Death Pace)",16,Slog,16,Tim David,Right,7.9,Tim David,Right,7.9,HOLD_TEMPLATE,0.0,0.0,0.0,0
+RR,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Riyan Parag,Right,5.25,Riyan Parag,Right,5.25,HOLD_TEMPLATE,0.0,0.0,0.0,0
+SRH,Early_Collapse,"Over 4, 2 down (Pace + OB)",4,PP,24,Heinrich Klaasen,Right,4.82,Heinrich Klaasen,Right,4.82,HOLD_TEMPLATE,0.0,0.0,0.0,0
+SRH,Spin_Chokehold,"Over 8, 2 down (LB + SLA)",8,Mid1,24,Heinrich Klaasen,Right,5.26,Heinrich Klaasen,Right,5.26,HOLD_TEMPLATE,0.0,0.0,0.0,0
+SRH,Launchpad,"Over 12, 3 down (Mixed Spin + Pace)",12,Mid2,20,Nitish Kumar Reddy,Right,2.63,Nitish Kumar Reddy,Right,2.63,HOLD_TEMPLATE,0.0,0.0,0.0,0
