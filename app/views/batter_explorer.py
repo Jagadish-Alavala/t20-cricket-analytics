@@ -2,10 +2,14 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from lib import (dismissal_events, attach_bowling_team, balls, build_dynamic_field_html, footer, is_local, local_entry_wkts, local_match_dates,
-                 non_boundary_sr, norm_team_series, norm_venue_series, tiles, rank_tiles, pitch_map, LEN_M, wheel, wagon, catch_map,
+from lib import (dismissal_events, attach_bowling_team, balls, build_dynamic_field_html, footer, GOOD, BAD, WARN, is_local, local_entry_wkts, local_match_dates,
+                 non_boundary_sr, norm_team_series, norm_venue_series, section_head, tiles, rank_tiles, pitch_map, LEN_M, wheel, wagon, catch_map,
                  outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
                  EXPLORER_PHASES as PHASE_LBL)
+from matchup_profile import (
+    BATTER_GRADE_NOTE, GRADE_COLORS, GRADE_ORDER, WEAPON_ORDER,
+    attack_defence_matrix, contextual_form_signal, positional_entry_split, six_phase_pacing,
+)
 
 DEF = {
     "RAA": "Runs scored above average given overs left, wickets lost, ground par, and innings. Positive = better than average (+0.10/ball is strong, +0.20/ball is elite).",
@@ -195,11 +199,97 @@ with tab_p:
     st.caption("Uses only the league and year filters, so it describes the batter as a whole.")
     first5 = p[p.ball_no <= 5].groupby("kind", observed=True).raa.mean()
     entry_over = (p.groupby(["match_id", "innings"], observed=True).entry_ball.first() - 1) // 6 + 1
+    form_sig = contextual_form_signal(p, side="batter", window=10)
+    form_col = GOOD if form_sig["status"] == "GREEN" else (BAD if form_sig["status"] == "RED" else WARN)
     tiles([("RAA per ball", f"{p.raa.mean():+.3f}", f"{p.raa.sum():+.1f} total · {len(p):,} balls", pos(p.raa.mean()), DEF["RAA"]),
+           ("Contextual Form (Last 10)", form_sig["label"], form_sig["note"], form_col, "Spike-trimmed rolling match Impact vs career baseline"),
            ("First 5 balls · RAA vs pace", f"{first5.get('pace', np.nan):+.3f}", "mean per ball", signed(first5.get('pace', 0)), None),
            ("First 5 balls · RAA vs spin", f"{first5.get('spin', np.nan):+.3f}", "mean per ball", signed(first5.get('spin', 0)), None),
-           ("Usual entry", f"Over {entry_over.median():.0f}", "median", None, None),
-           ("Innings", f"{len(entry_over):,}", "", None, None)], min_w=150)
+           ("Usual entry", f"Over {entry_over.median():.0f}", f"{len(entry_over):,} innings", None, None)], min_w=150)
+
+    # ---------------- Attack vs. Defence Weapon Matrix ----------------
+    section_head("Attack vs. Defence Matchup Matrix", "Color-coded qualitative grades (Poor → Excellent) across 11 bowling weapons")
+    ad_df = attack_defence_matrix(p, batter_hand=("Left" if lhb else "Right"), min_balls=15)
+    if not ad_df.empty:
+        ad_valid = ad_df.dropna(subset=["Attack Score", "Defence Score"])
+        if len(ad_valid):
+            hm_ad = ad_valid.melt(
+                id_vars=["Weapon", "Balls", "SR", "Avg", "Shrunk RAA/100", "Shrunk WAA/100", "Tactical Read"],
+                value_vars=["Attack", "Defence"],
+                var_name="Axis", value_name="Grade",
+            )
+            base_ad = alt.Chart(hm_ad).encode(
+                x=alt.X("Axis:N", sort=["Attack", "Defence"], title=None, axis=alt.Axis(labelAngle=0)),
+                y=alt.Y("Weapon:N", sort=[w for w in WEAPON_ORDER if w in set(hm_ad["Weapon"])], title=None),
+            )
+            r_ad = base_ad.mark_rect(cornerRadius=4, stroke="#ffffff", strokeWidth=2).encode(
+                color=alt.Color(
+                    "Grade:N",
+                    scale=alt.Scale(domain=GRADE_ORDER, range=GRADE_COLORS),
+                    legend=alt.Legend(title="Grade", orient="top"),
+                ),
+                tooltip=["Weapon", "Axis", "Grade", "Balls", "SR", "Avg", "Shrunk RAA/100", "Shrunk WAA/100", "Tactical Read"],
+            )
+            t_ad = base_ad.mark_text(fontSize=12, fontWeight="bold", color="#0f172a").encode(text="Grade:N")
+            st.altair_chart((r_ad + t_ad).properties(height=max(220, 32 * len(ad_valid))), width="stretch")
+
+        N_ad = st.column_config.NumberColumn
+        st.dataframe(
+            ad_df[["Weapon", "Balls", "Runs", "Outs", "SR", "Avg", "Dot %", "Bnd %", "Shrunk RAA/100", "Shrunk WAA/100", "Attack", "Defence", "Tactical Read"]],
+            hide_index=True, width="stretch",
+            column_config={
+                "Balls": N_ad("Balls", format="%d"), "Runs": N_ad("Runs", format="%d"),
+                "Outs": N_ad("Outs", format="%d"), "SR": N_ad("SR", format="%.1f"),
+                "Avg": N_ad("Avg", format="%.1f"), "Dot %": N_ad("Dot %", format="%.1f%%"),
+                "Bnd %": N_ad("Bnd %", format="%.1f%%"),
+                "Shrunk RAA/100": N_ad("Shrunk RAA/100", format="%+.1f"),
+                "Shrunk WAA/100": N_ad("Shrunk WAA/100", format="%+.2f"),
+            },
+        )
+        st.caption(BATTER_GRADE_NOTE)
+
+    # ---------------- 6-Phase Pacing & 1st-Innings Isolation ----------------
+    section_head("6-Phase Pacing & 1st-Innings Intent", "1st-innings isolation strips out chase scoreboard awareness; Overs 7–9 & 10–12 separate true middle-overs intent")
+    pc1, pc2 = st.columns([2.2, 1.8], vertical_alignment="center")
+    inns_mode = pc1.radio("Innings scope for pacing", ["1st innings only", "Both innings", "2nd innings (Chase)"], horizontal=True)
+    nat_entry = pc2.checkbox("Natural entry filter (exclude early collapse rebuilds for middle-order batters)", value=False)
+    ph6, ph6_meta = six_phase_pacing(p, innings_mode=inns_mode, natural_entry_only=nat_entry)
+    if not ph6.empty:
+        tiles([
+            ("Balls in scope", f"{ph6_meta['balls_total']:,}", inns_mode, None, None),
+            ("Balls 1–10 SR", fmt(ph6_meta["sr_1_10"], 1), f"{ph6_meta['b_1_10']:,} balls (settling speed)", None, None),
+            ("Balls 11–20 SR", fmt(ph6_meta["sr_11_20"], 1), f"{ph6_meta['b_11_20']:,} balls (first gear-shift)", None, None),
+            ("Balls 21+ SR", fmt(ph6_meta["sr_21_plus"], 1), f"{ph6_meta['b_21_plus']:,} balls (set-batter ceiling)", None, None),
+        ], min_w=160)
+        N_p = st.column_config.NumberColumn
+        st.dataframe(
+            ph6, hide_index=True, width="stretch",
+            column_config={
+                "Balls": N_p("Balls", format="%d"), "Share %": N_p("Share %", format="%.1f%%"),
+                "Runs": N_p("Runs", format="%d"), "Outs": N_p("Outs", format="%d"),
+                "SR": N_p("SR", format="%.1f"), "Avg": N_p("Avg", format="%.1f"),
+                "Dot %": N_p("Dot %", format="%.1f%%"), "Bnd %": N_p("Bnd %", format="%.1f%%"),
+                "RAA/100": N_p("RAA/100", format="%+.1f"), "WAA/100": N_p("WAA/100", format="%+.2f"),
+            },
+        )
+    else:
+        st.caption(f"No balls available for {bat} under '{inns_mode}'.")
+
+    # ---------------- Positional Entry-Slot Split ----------------
+    pos_df = positional_entry_split(p)
+    if not pos_df.empty:
+        section_head("Positional Entry-Slot Split", "Exposes role-slot deltas (e.g., Top-Order / No. 3–4 vs Nos. 5–7) across Avg, SR, and RAA/100")
+        N_es = st.column_config.NumberColumn
+        st.dataframe(
+            pos_df, hide_index=True, width="stretch",
+            column_config={
+                "Inns": N_es("Inns", format="%d"), "Balls": N_es("Balls", format="%d"),
+                "Runs": N_es("Runs", format="%d"), "Outs": N_es("Outs", format="%d"),
+                "Avg": N_es("Avg", format="%.1f"), "SR": N_es("SR", format="%.1f"),
+                "Dot %": N_es("Dot %", format="%.1f%%"), "Bnd %": N_es("Bnd %", format="%.1f%%"),
+                "RAA/100": N_es("RAA/100", format="%+.1f"), "WAA/100": N_es("WAA/100", format="%+.2f"),
+            },
+        )
 
     a, b, e = st.columns(3)
     with a:
@@ -224,18 +314,6 @@ with tab_p:
             x=alt.X("ball_no:Q", title="Balls faced"), y=alt.Y("cum:Q", title="Cumulative impact"),
             tooltip=["ball_no", alt.Tooltip("cum:Q", format="+.2f"), alt.Tooltip("size:Q", title="innings")]),
             width="stretch")
-
-    ph = p.groupby("phase", observed=True).agg(Balls=("bat_runs", "size"), runs=("bat_runs", "sum"),
-                                                raa=("raa", "mean"), impact=("impact", "mean"))
-    ph = ph.reindex(list(PHASE_LBL)).dropna(how="all")
-    ph.index = ph.index.map(PHASE_LBL).rename("Phase")
-    ph.insert(1, "SR", 100 * ph.runs / ph.Balls)
-    st.markdown("**By phase**")
-    st.dataframe(ph.drop(columns="runs").rename(columns={"raa": "RAA/ball", "impact": "Impact/ball"}), width="stretch",
-                 column_config={"SR": st.column_config.NumberColumn(format="%.1f"),
-                                "RAA/ball": st.column_config.NumberColumn(format="%+.3f"),
-                                "Impact/ball": st.column_config.NumberColumn(format="%+.3f"),
-                                "Balls": st.column_config.NumberColumn(format="%d")})
 
 # ---------------------------------------------------------------- lines and lengths
 with tab_ll:
@@ -367,7 +445,7 @@ with tab_sh:
                 size=alt.Size("Balls:Q", legend=None),
                 tooltip=["Shot", "Balls", alt.Tooltip("SR:Q", format=".0f"), alt.Tooltip("Balls/dis:Q", format=".0f"),
                          alt.Tooltip("RAA/ball:Q", format="+.3f")])
-                            + alt.Chart(pts).mark_text(dy=-12, color="#c3c2b7", fontSize=11).encode(
+                            + alt.Chart(pts).mark_text(dy=-12, color="#334155", fontSize=11).encode(
                                 x="SR:Q", y="Balls/dis:Q", text="Shot:N"), width="stretch")
             st.caption("Right is faster scoring, up is safer. Shots with 10+ balls and at least one dismissal.")
     a, b = st.columns(2)

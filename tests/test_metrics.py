@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 import pandas as pd
 from app.metric_math import remaining, probability
-from metrics import t20_report
+from metrics import t20_metrics, t20_report
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = Path(os.environ.get("CRICKET_DB",ROOT.parent/"bcci_commentary/cricket.db"))
@@ -31,6 +31,33 @@ class Resources(unittest.TestCase):
             self.assertEqual(probability(6,2,score,0,166,177,0,5),expected)
         self.assertEqual(probability(6,2,176,0,166,177,9,10),.5)
         self.assertEqual(probability(6,1,0,166,166,177,120,0),.5)
+
+
+class Identity(unittest.TestCase):
+    def test_link_ids(self):
+        same = t20_metrics.SAME_ID
+        self.assertFalse(set(same) & set(same.values()))  # no chains: every id maps straight to the main one
+        d = pd.DataFrame({"match_id":["m1","m2"],"batter_key":["CA:46","B:28502"],"bowler_key":["B:1","B:1"],"out_key":[None,"B:28502"]})
+        apart = pd.concat([d,pd.DataFrame({"match_id":["m1"],"batter_key":["B:28502"],"bowler_key":["B:1"],"out_key":[None]})])
+        t20_metrics.link_ids(d)
+        self.assertEqual(d.batter_key.tolist(),["B:28502"]*2)
+        t20_metrics.link_ids(apart)  # both in m1: two people
+        self.assertEqual(apart.batter_key.tolist(),["CA:46","B:28502","B:28502"])
+
+    @unittest.skipUnless((ROOT/"app/data/balls.parquet").exists(),"Local archive required")
+    def test_archive_players(self):
+        d = pd.read_parquet(ROOT/"app/data/balls.parquet",columns=["match_id","innings","year","league","runs","team_wkt","legal","batter_key","batter","bat_hand","bowler_key"])
+        hand = d.dropna(subset=["bat_hand"]).drop_duplicates("batter").set_index("batter").bat_hand
+        self.assertEqual([hand[n] for n in ("Joe Clarke","Sam Hain","Alex Lees","Adam Lyth","Phil Salt")],["Right","Right","Left","Left","Right"])
+        self.assertFalse((set(d.batter_key.dropna())|set(d.bowler_key.dropna())) & set(t20_metrics.SAME_ID))
+        # one match counted from both feeds: same league, year and first innings, with shared batters and bowlers
+        g = d[d.innings.eq(1)].groupby("match_id",observed=True)
+        bat, bowl = g.batter_key.agg(set), g.bowler_key.agg(set)
+        first = g[["runs","team_wkt","legal"]].sum()
+        ids = first.join(g[["league","year"]].first().astype({"league":str})).groupby(["league","year","runs","team_wkt","legal"]).groups
+        twice = [(x,y) for ms in ids.values() for i,x in enumerate(ms) for y in ms[i+1:]
+                 if x.startswith("CA:") != y.startswith("CA:") and min(len(bat[x]&bat[y]),len(bowl[x]&bowl[y])) >= 2]
+        self.assertEqual(twice,[])
 
 
 @unittest.skipUnless(DB.exists(),"Local database required")

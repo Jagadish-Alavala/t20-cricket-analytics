@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 from lib import (
     BLUE, EXPLORER_PHASES as PHASE_LBL, LENGTHS, LINES, ORANGE, PACE_SPIN, VENUE_ALIASES,
-    balls, footer, header, norm_venue_series, pitch_map, signed, tiles,
+    balls, footer, header, norm_venue_series, pillar_csv, pitch_map, section_head, signed, tiles,
 )
 
 header(
@@ -159,6 +159,35 @@ with tab_ph:
         ).properties(height=240),
         width="stretch",
     )
+
+    st_splits = pillar_csv("p2", "venue_start_time_splits.csv")
+    v_st = st_splits[st_splits["venue"] == venue]
+    section_head("Afternoon (Day) vs. Evening (Night / Dew) Start-Time Split", "IPL 2020–2026 matches split by match start time (IST <17:30 vs ≥17:30)")
+    N_st = st.column_config.NumberColumn
+    st_cfg = {
+        "venue": "Venue", "start_slot": "Start Slot", "matches": N_st("Matches", format="%d"),
+        "avg_1st_total": N_st("Avg 1st Total", format="%.1f"),
+        "rpo_1st": N_st("1st Inns RPO", format="%.2f"), "rpo_2nd": N_st("2nd Inns RPO", format="%.2f"),
+        "dew_shift_rpo": N_st("Dew Shift (2nd−1st)", format="%+.2f"),
+        "chase_win_pct": N_st("Chase Win %", format="%.1f%%"),
+        "pace_econ": N_st("Pace Econ", format="%.2f"), "spin_econ": N_st("Spin Econ", format="%.2f"),
+        "spin_econ_adv": N_st("Spin Econ Adv", format="%+.2f"),
+    }
+    if not v_st.empty:
+        st.dataframe(v_st, hide_index=True, width="stretch", column_config=st_cfg)
+    else:
+        st.caption(f"No IPL 2020–26 start-time split (min 3 matches/slot) for {venue}. Showing all qualifying IPL venues:")
+        st.dataframe(st_splits, hide_index=True, width="stretch", column_config=st_cfg)
+
+    fu_splits = pillar_csv("p2", "venue_fresh_vs_used_splits.csv")
+    v_fu = fu_splits[fu_splits["venue"] == venue]
+    section_head("Fresh (Early Season) vs. Used (Late Season) Surface Lifecycle", "Compares Games 1–3 at a venue in a season (fresh strips) vs Games 4+ (worn late-season surfaces) across IPL 2020–2026")
+    fu_cfg = {**st_cfg, "surface_stage": "Surface Stage"}
+    if not v_fu.empty:
+        st.dataframe(v_fu, hide_index=True, width="stretch", column_config=fu_cfg)
+    else:
+        st.caption(f"No IPL 2020–26 Fresh vs Used split (min 4 matches/stage) for {venue}. Showing all qualifying IPL venues:")
+        st.dataframe(fu_splits, hide_index=True, width="stretch", column_config=fu_cfg)
 
 with tab_zone:
     k_pick = st.radio("Bowler kind", ["pace", "spin"], horizontal=True, format_func=str.title)

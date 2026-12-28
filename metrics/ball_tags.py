@@ -11,7 +11,7 @@ deep cover..."), with Cricket Australia's structured fields used where the text 
 Two sentence styles are handled: the older 'Bowler to Batter. <delivery>, <line> ...' and the newer
 'Kohli drives a length ball outside off for six'. On Cricket Australia balls the text agrees with CA's
 own length and line fields 99% of the time. Bowler style (pace, OB, LB, SLA, LWS) is the bowler's
-majority over all his balls; the pace bowler's arm is left out because CA's hand field is unreliable.
+majority over all his balls; the pace bowler's arm is left out (cheat_sheets.py works it out).
 
 Also tagged: shot type, delivery variation (in-swinger, slower ball, googly...), dismissal type, over or
 round the wicket (CA field or 'Over the wicket.' in the text) and whether the ball went in the air (CA only).
@@ -257,7 +257,9 @@ def build(db):
     spin = s.isin(["OB", "LB", "SLA", "LWS"])
     d["kind"] = np.where(spin, "spin", np.where(s.eq("pace"), "pace", d.bowler_key.map(pb.set_index("k").bowling_type)))
     d["style"] = np.where(spin, s, np.where(d.kind == "pace", "Pace", None))
-    bh = d.ca_bat_hand.where(d.ca_bat_hand.isin(["Left", "Right"])).groupby(d.batter_key).agg(
+    # CA recorded the batting hand the wrong way round on every ball to 2021 (blank 2022-25, right since)
+    hand = d.ca_bat_hand.where(d.year >= 2022, d.ca_bat_hand.map({"Left": "Right", "Right": "Left"}))
+    bh = hand.where(hand.isin(["Left", "Right"])).groupby(d.batter_key).agg(
         lambda s: s.mode().iloc[0] if s.notna().any() else None)
     d["bat_hand"] = d.batter_key.map(pb.set_index("k").batting_hand.str.title().replace("", np.nan)).fillna(d.batter_key.map(bh))
 

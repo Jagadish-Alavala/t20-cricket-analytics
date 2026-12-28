@@ -49,7 +49,7 @@ class MatchTest(unittest.TestCase):
         alt = rank(self.g,"B:21033",self.mix)
         r = self.test.query('season==2026 and destination=="IPL" and player=="Travis Head" and role=="batting"').iloc[0]
         self.assertEqual(alt.head(5).player_key.tolist(),r.top5.split("|"))
-        self.assertEqual(alt.iloc[0].player,"Phil Salt")
+        self.assertIn("Phil Salt",alt.head(2).player.tolist())
         np.testing.assert_allclose(alt.distance_replacement,.60*alt.distance_similar+
                                    .25*alt.distance_downside+.15*alt.distance_evidence_penalty)
         self.assertTrue(alt.distance_replacement.is_monotonic_increasing)

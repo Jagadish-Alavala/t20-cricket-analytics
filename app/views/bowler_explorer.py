@@ -2,9 +2,13 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from lib import (balls, footer, is_local, local_match_dates, illegal_boundary_runs, non_boundary_econ, norm_team_series, norm_venue_series, tiles,
+from lib import (DATA, balls, footer, GOOD, BAD, WARN, is_local, local_match_dates, illegal_boundary_runs, non_boundary_econ, norm_team_series, norm_venue_series, pillar_csv, section_head, tiles,
                  rank_tiles, pitch_map, LEN_M, wheel, wagon, catch_map, outcome_bars, header, signed, PACE_SPIN, BLUE, LENGTHS, LINES, VARIATIONS,
                  EXPLORER_PHASES as PHASE_LBL)
+from matchup_profile import (
+    BOWL_CONTEXT_ORDER, BOWLER_GRADE_NOTE, GRADE_COLORS, GRADE_ORDER,
+    bowler_attack_defence_matrix, bowler_six_phase_splits, contextual_form_signal,
+)
 
 DEF = {
     "RAA": "Runs saved against an average bowler in the exact same match states (overs left, wickets, ground par). Positive = cheaper than average (+0.10/ball is strong, +0.20/ball is elite).",
@@ -159,12 +163,88 @@ with tab_p:
     st.caption("Uses only the league and year filters, so it describes the bowler as a whole.")
     matches = p.groupby(["match_id", "innings"], observed=True).ngroups
     over = p.balls_before // 6 + 1
+    form_b = contextual_form_signal(p, side="bowler", window=10)
+    form_b_col = GOOD if form_b["status"] == "GREEN" else (BAD if form_b["status"] == "RED" else WARN)
+    # counts bcci.tv matches only, so the file is kept out of the repo: no tile on the hosted page
+    wl_tiles = []
+    if (DATA / "pillars" / "p1" / "bowler_multiformat_workload.csv").exists():
+        wl_all = pillar_csv("p1", "bowler_multiformat_workload.csv")
+        wl_hit = wl_all[wl_all["bowler"].str.lower() == str(bow).lower()]
+        if not wl_hit.empty:
+            wr = wl_hit.iloc[0]
+            wl_tile = (
+                "2025–26 Multi-Format Load",
+                f"{wr['total_overs']:.0f} ov",
+                f"Red {wr['red_ball_overs']:.0f} · ODI {wr['odi_overs']:.0f} · T20 {wr['t20_overs']:.0f} · {wr['workload_risk']}",
+                BAD if "High" in str(wr["workload_risk"]) else (GOOD if "Low (" in str(wr["workload_risk"]) else None),
+                "Cumulative legal overs bowled across Tests, Multi-day, ODIs, and T20s in 2025–2026",
+            )
+        else:
+            wl_tile = ("2025–26 Multi-Format Load", "—", "Below 40-over 2025–26 threshold", None, None)
+        wl_tiles = [wl_tile]
     tiles([("RAA saved per ball", f"{pn.b_raa.mean():+.3f}", f"{pn.b_raa.sum():+.1f} total · {len(pn):,} balls",
             pos(pn.b_raa.mean()), DEF["RAA"]),
-           ("Economy", fmt(summary(p)["Economy"], 2), f"{int(p.bowler_wkt.sum())} wickets", None, None),
-           ("Overs per match", f"{p.legal.sum() / 6 / max(matches, 1):.1f}", f"{matches} innings", None, None),
-           ("Usual first over", f"{p.groupby(['match_id', 'innings'], observed=True).balls_before.min().median() // 6 + 1:.0f}",
-            "median", None, None)], min_w=150)
+           ("Contextual Form (Last 10)", form_b["label"], form_b["note"], form_b_col, "Spike-trimmed rolling match Impact vs career baseline"),
+           ("Economy", fmt(summary(p)["Economy"], 2), f"{int(p.bowler_wkt.sum())} wkts · {p.legal.sum() / 6 / max(matches, 1):.1f} ov/m", None, None),
+           *wl_tiles], min_w=170)
+
+    # ---------------- Control vs. Wicket Threat Matrix ----------------
+    section_head("Control vs. Wicket Threat Matrix", "Color-coded qualitative grades (Poor → Excellent) across 9 bowling situations")
+    bw_mat = bowler_attack_defence_matrix(p, min_balls=15)
+    if not bw_mat.empty:
+        bw_v = bw_mat.dropna(subset=["Control Score", "Wicket Score"])
+        if len(bw_v):
+            hm_b = bw_v.melt(
+                id_vars=["Situation", "Balls", "Econ", "Wkts", "Shrunk RAA/100", "Shrunk WAA/100", "Tactical Read"],
+                value_vars=["Control", "Wicket Threat"],
+                var_name="Axis", value_name="Grade",
+            )
+            base_b = alt.Chart(hm_b).encode(
+                x=alt.X("Axis:N", sort=["Control", "Wicket Threat"], title=None, axis=alt.Axis(labelAngle=0)),
+                y=alt.Y("Situation:N", sort=[c for c in BOWL_CONTEXT_ORDER if c in set(hm_b["Situation"])], title=None),
+            )
+            r_b = base_b.mark_rect(cornerRadius=4, stroke="#ffffff", strokeWidth=2).encode(
+                color=alt.Color(
+                    "Grade:N",
+                    scale=alt.Scale(domain=GRADE_ORDER, range=GRADE_COLORS),
+                    legend=alt.Legend(title="Grade", orient="top"),
+                ),
+                tooltip=["Situation", "Axis", "Grade", "Balls", "Econ", "Wkts", "Shrunk RAA/100", "Shrunk WAA/100", "Tactical Read"],
+            )
+            t_b = base_b.mark_text(fontSize=12, fontWeight="bold", color="#0f172a").encode(text="Grade:N")
+            st.altair_chart((r_b + t_b).properties(height=max(210, 32 * len(bw_v))), width="stretch")
+
+        N_b = st.column_config.NumberColumn
+        st.dataframe(
+            bw_mat[["Situation", "Balls", "Runs", "Wkts", "Econ", "Dot %", "Bnd %", "Shrunk RAA/100", "Shrunk WAA/100", "Control", "Wicket Threat", "Tactical Read"]],
+            hide_index=True, width="stretch",
+            column_config={
+                "Balls": N_b("Balls", format="%d"), "Runs": N_b("Runs", format="%d"),
+                "Wkts": N_b("Wkts", format="%d"), "Econ": N_b("Econ", format="%.2f"),
+                "Dot %": N_b("Dot %", format="%.1f%%"), "Bnd %": N_b("Bnd %", format="%.1f%%"),
+                "Shrunk RAA/100": N_b("Shrunk RAA/100", format="%+.1f"),
+                "Shrunk WAA/100": N_b("Shrunk WAA/100", format="%+.2f"),
+            },
+        )
+        st.caption(BOWLER_GRADE_NOTE)
+
+    # ---------------- 6-Phase Bowling Splits ----------------
+    section_head("6-Phase Bowling Breakdown", "Splits Powerplay (1–4 vs 5–6) and Middle Overs (7–9, 10–12, 13–16) with 1st vs 2nd innings toggle")
+    b_inns = st.radio("Innings scope", ["Both innings", "1st innings only", "2nd innings (Defending)"], horizontal=True, key="bow_6ph_inns")
+    ph6_b = bowler_six_phase_splits(p, innings_mode=b_inns)
+    if not ph6_b.empty:
+        N_p = st.column_config.NumberColumn
+        st.dataframe(
+            ph6_b, hide_index=True, width="stretch",
+            column_config={
+                "Legal Balls": N_p("Balls", format="%d"), "Share %": N_p("Share %", format="%.1f%%"),
+                "Runs": N_p("Runs", format="%d"), "Wkts": N_p("Wkts", format="%d"),
+                "Econ": N_p("Econ", format="%.2f"), "Dot %": N_p("Dot %", format="%.1f%%"),
+                "Bnd %": N_p("Bnd %", format="%.1f%%"),
+                "RAA Saved/100": N_p("RAA Saved/100", format="%+.1f"),
+                "WAA/100": N_p("WAA/100", format="%+.2f"),
+            },
+        )
 
     a, b = st.columns(2)
     with a:
@@ -358,7 +438,7 @@ with tab_v:
                 y=alt.Y("Economy:Q", scale=alt.Scale(zero=False, padding=16)), size=alt.Size("Wkts:Q", legend=None),
                 tooltip=["Variation", alt.Tooltip("% of balls:Q", format=".1f"), alt.Tooltip("Economy:Q", format=".2f"),
                          "Wkts", alt.Tooltip("RAA saved/ball:Q", format="+.3f")])
-                            + alt.Chart(pts[pts.Balls >= 12]).mark_text(dy=-12, color="#c3c2b7", fontSize=11).encode(
+                            + alt.Chart(pts[pts.Balls >= 12]).mark_text(dy=-12, color="#334155", fontSize=11).encode(
                                 x="% of balls:Q", y="Economy:Q", text="Variation:N"), width="stretch")
             st.caption("How often he uses each delivery against what it costs. Bigger circle = more wickets.")
     a, b = st.columns(2)

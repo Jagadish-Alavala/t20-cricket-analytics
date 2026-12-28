@@ -76,13 +76,13 @@ for tab, file, runs_label in ((tab_bat, "batting_seasons.csv", "runs"), (tab_bow
                         "group; the plot covers the first 300 ranked rows and labels the top eight by WPA in that sample.")
             pts = d.head(300).assign(label=lambda x: x.player + " " + x.year.astype(str).str[-2:])
             base = alt.Chart(pts).encode(x=alt.X("raa_100:Q", title="RAA per 100 balls"), y=alt.Y("wpa:Q", title="WPA"))
-            dots = base.mark_circle(opacity=.8, stroke="#121211", strokeWidth=1).encode(
+            dots = base.mark_circle(opacity=.8, stroke="#ffffff", strokeWidth=1).encode(
                 size=alt.Size("balls:Q", legend=None, scale=alt.Scale(range=[30, 260])),
                 color=alt.Color("year:O", title="Season", scale=alt.Scale(range=["#1c5cab", "#9ec5f4"])),
                 tooltip=["player", "year", "balls", "runs", alt.Tooltip("raa:Q", format="+.1f"),
                          alt.Tooltip("raa_100:Q", format="+.1f"), alt.Tooltip("wpa:Q", format="+.2f")])
             names = base.transform_filter(alt.datum.wpa >= float(pts.wpa.nlargest(8).min())).mark_text(
-                align="left", dx=8, fontSize=11, color="#c3c2b7").encode(text="label:N")
+                align="left", dx=8, fontSize=11, color="#334155").encode(text="label:N")
             st.altair_chart((dots + names).properties(height=420).interactive(), width="stretch")
 
 with tab_ar:
@@ -143,14 +143,14 @@ with tab_ar:
         st.markdown("**Dual threat**: Batting WPA vs Bowling WPA (top right adds value with both bat and ball).")
         pts = d_ar.head(250).assign(label=lambda x: x.player + " " + x.year.astype(str).str[-2:])
         base = alt.Chart(pts).encode(x=alt.X("wpa_bat:Q", title="Batting WPA"), y=alt.Y("wpa_bowl:Q", title="Bowling WPA"))
-        dots = base.mark_circle(opacity=0.8, stroke="#121211", strokeWidth=1).encode(
+        dots = base.mark_circle(opacity=0.8, stroke="#ffffff", strokeWidth=1).encode(
             size=alt.Size("total_wpa:Q", legend=None, scale=alt.Scale(range=[40, 260])),
             color=alt.Color("year:O", title="Season", scale=alt.Scale(range=["#1c5cab", "#9ec5f4"])),
             tooltip=["player", "year", alt.Tooltip("wpa_bat:Q", format="%+.2f"), alt.Tooltip("wpa_bowl:Q", format="%+.2f"),
                      alt.Tooltip("total_wpa:Q", format="%+.2f")],
         )
         names = base.transform_filter(alt.datum.total_wpa >= float(pts.total_wpa.nlargest(8).min())).mark_text(
-            align="left", dx=8, fontSize=11, color="#c3c2b7"
+            align="left", dx=8, fontSize=11, color="#334155"
         ).encode(text="label:N")
         st.altair_chart((dots + names).properties(height=400).interactive(), width="stretch")
 footer()

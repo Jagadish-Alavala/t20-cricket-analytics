@@ -96,4 +96,4 @@ class GlobalTests(unittest.TestCase):
             self.assertAlmostEqual((q.cal_forecast-q.actual).abs().mean(),r.cal_forecast_mae)
             self.assertAlmostEqual(q.actual.between(q.cal_low80,q.cal_high80).mean(),r.coverage)
             self.assertEqual(q.player_key.nunique(),r.players)
-        self.assertEqual(m.pilot_comparison(self.f).iloc[0].n,93)
+        self.assertEqual(m.pilot_comparison(self.f).iloc[0].n,91)  # 93 before split players were joined

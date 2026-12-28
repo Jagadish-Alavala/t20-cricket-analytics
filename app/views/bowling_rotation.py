@@ -4,9 +4,10 @@ import pandas as pd
 import streamlit as st
 from rotation import default_plan, sequence
 from lib import (
-    BLUE, EXPLORER_PHASES as PHASE_LBL, ORANGE,
-    attach_bowling_team, balls, footer, header, norm_team_series, signed, tiles,
+    BLUE, EXPLORER_PHASES as PHASE_LBL, ORANGE, TEAM_ALIASES,
+    attach_bowling_team, balls, footer, header, norm_team_series, section_head, signed, tiles,
 )
+from matchup_profile import bowling_sequence_and_ace_audit
 
 PHASES = ["PP", "Mid1", "Mid2", "Slog"]
 PHASE_CAP = {"PP": 6, "Mid1": 5, "Mid2": 5, "Slog": 4}
@@ -37,7 +38,7 @@ teams = sorted(t_sub.groupby("team_n")["match_id"].nunique().loc[lambda s: s >= 
 prefill = c3.selectbox("Pre-fill bowling unit from team (optional)", ["Custom selection"] + teams)
 
 bowl_pool = sorted(d.loc[m_scope, "bowler"].value_counts().loc[lambda s: s >= 30].index.tolist())
-default_bowls = [b for b in ["Jasprit Bumrah", "Trent Boult", "Hardik Pandya", "Mitchell Santner", "Krunal Pandya", "Deepak Chahar"] if b in bowl_pool][:6]
+default_bowls = [b for b in ["Jasprit Bumrah", "Trent Boult", "Hardik Pandya", "Mitch Santner", "Krunal Pandya", "Deepak Chahar"] if b in bowl_pool][:6]
 if not default_bowls:
     default_bowls = bowl_pool[:5]
 
@@ -220,5 +221,53 @@ with b:
         ).properties(height=360),
         width="stretch",
     )
+
+# ---------------- Pathivan Over-by-Over Bowling Sequence Matrix & Unused-Ace Audit ----------------
+section_head("Season Bowling Sequence Matrix & Unused-Ace-Overs Audit", "Visualize Overs 1–20 across every match in a season to spot rigid templates vs adaptive matchup usage and unused ace overs")
+seq_teams = sorted(t_sub["team_n"].dropna().unique().tolist())
+if seq_teams:
+    sq1, sq2, sq3 = st.columns([1.4, 1.0, 1.4])
+    seq_tm = sq1.selectbox("Team to audit", seq_teams, index=0, key="seq_tm")
+    seq_yrs = sorted(d.loc[m_scope, "year"].dropna().unique().astype(int), reverse=True)
+    seq_yr = sq2.selectbox("Season", seq_yrs, index=0, key="seq_yr")
+    tm_vars = [seq_tm] + [k for k, v in TEAM_ALIASES.items() if v == seq_tm]
+    seq_slice = d.loc[
+        (d.year == seq_yr) & (d.league.isin(lg) if lg else True),
+        ["match_id", "innings", "batting_team", "bowler", "balls_before", "legal", "wide", "conceded", "bowler_wkt", "b_raa"],
+    ]
+    ov_grid, ace_audit = bowling_sequence_and_ace_audit(seq_slice, tm_vars)
+    if not ov_grid.empty:
+        bow_opts = ["Highlight none (show all)"] + sorted(ov_grid["bowler"].dropna().unique().tolist())
+        hi_bow = sq3.selectbox("Highlight bowler across Overs 1–20", bow_opts, index=0, key="seq_hi")
+        ov_grid["Highlighted"] = ov_grid["bowler"] == hi_bow if hi_bow != "Highlight none (show all)" else False
+        ov_grid["Short"] = ov_grid["bowler"].astype(str).map(lambda s: s.split()[-1][:8])
+        m_ord = ov_grid["Match"].drop_duplicates().tolist()
+        base_sq = alt.Chart(ov_grid).encode(
+            x=alt.X("over_num:O", title="Over (1–20)", sort=list(range(1, 21))),
+            y=alt.Y("Match:N", sort=m_ord, title=None),
+        )
+        if hi_bow != "Highlight none (show all)":
+            r_sq = base_sq.mark_rect(cornerRadius=3, stroke="#ffffff", strokeWidth=1.5).encode(
+                color=alt.condition(alt.datum.Highlighted, alt.value(ORANGE), alt.value("#e2e8f0")),
+                tooltip=["Match", "over_num", "bowler"],
+            )
+            t_sq = base_sq.mark_text(fontSize=9, fontWeight="bold").encode(
+                text="Short:N",
+                color=alt.condition(alt.datum.Highlighted, alt.value("#ffffff"), alt.value("#64748b")),
+            )
+        else:
+            r_sq = base_sq.mark_rect(cornerRadius=3, stroke="#ffffff", strokeWidth=1.5).encode(
+                color=alt.Color("bowler:N", legend=None),
+                opacity=alt.value(0.28),
+                tooltip=["Match", "over_num", "bowler"],
+            )
+            t_sq = base_sq.mark_text(fontSize=9, color="#0f172a").encode(text="Short:N")
+        st.altair_chart((r_sq + t_sq).properties(height=max(240, 28 * len(m_ord))), width="stretch")
+
+        st.markdown(f"**Unused-Ace-Overs Captaincy Audit · {seq_tm} ({seq_yr})**")
+        if not ace_audit.empty:
+            st.dataframe(ace_audit, hide_index=True, width="stretch")
+        else:
+            st.caption("No frontline ace finished with unused overs in a completed ≥18-over innings this season.")
 
 footer()

@@ -15,32 +15,46 @@ PHASE_ORDER = list(PHASES)
 ZONE_LENGTHS = ["YORKER", "FULL", "GOOD_LENGTH", "SHORT_OF_A_GOOD_LENGTH", "SHORT"]  # tactics tables (2020-24 data)
 NICE = lambda s: str(s).replace("_", " ").title()
 
-# ---------------------------------------------------------------- one visual system (see .streamlit/config.toml)
-BLUE, ORANGE = "#3987e5", "#d95926"          # categorical slots 1-2: pace / spin, or series 1 / series 2
-INK, INK2, MUTED = "#f0efec", "#c3c2b7", "#898781"
-SURFACE, LINE_C, GRID = "#1a1a19", "#2c2c2a", "#383835"
-GOOD, WARN, BAD = "#0ca30c", "#fab219", "#d03b3b"   # status only (with a label), never a series colour
+# ---------------------------------------------------------------- one visual system (Clean Light Mode, see .streamlit/config.toml)
+BLUE, ORANGE = "#1d4ed8", "#d97706"          # categorical slots 1-2: pace / spin, or series 1 / series 2
+INK, INK2, MUTED = "#0f172a", "#334155", "#64748b"
+SURFACE, LINE_C, GRID = "#f8fafc", "#e2e8f0", "#cbd5e1"
+GOOD, WARN, BAD = "#15803d", "#b45309", "#b91c1c"   # status only (with a label), never a series colour
 PACE_SPIN = {"domain": ["pace", "spin"], "range": [BLUE, ORANGE]}
-SEQ = ["#0d366b", "#86b6ef"]                  # one-hue blue ramp for magnitudes
-DIV_MID = "#383835"                           # neutral grey midpoint for diverging scales
+SEQ = ["#dbeafe", "#1d4ed8"]                  # one-hue blue ramp for magnitudes
+DIV_MID = "#f1f5f9"                           # neutral light-slate midpoint for diverging scales
 
 CSS = f"""
 <style>
-.block-container {{padding-top: 3.1rem; padding-bottom: 3rem; max-width: 1280px;}}
-h1 {{font-size: 2.1rem !important; letter-spacing: -0.01em;}}
-.app-sub {{color: {INK2}; font-size: 1.02rem; margin: -0.6rem 0 1.2rem 0; max-width: 62rem;}}
-.app-eyebrow {{color: {MUTED}; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; margin-bottom: .2rem;}}
-.tiles {{display: grid; gap: 8px; margin: 4px 0 14px;}}
-.tile {{background: {SURFACE}; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 10px 13px;}}
-.tile .l {{color: {MUTED}; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; line-height: 1.35;
-          min-height: 1.9em;}}
-.tile .v {{color: {INK}; font-size: 1.5rem; font-weight: 700; line-height: 1.3; white-space: nowrap;}}
-.tile .s {{color: {INK2}; font-size: .78rem; opacity: .85;}}
-.stTabs [data-baseweb="tab-list"] {{gap: 1.4rem;}}
-.stTabs [data-baseweb="tab"] {{font-weight: 600;}}
+.block-container {{padding-top: 1.8rem; padding-bottom: 3rem; max-width: 1520px;}}
+h1 {{font-size: 2.0rem !important; letter-spacing: -0.02em; color: {INK}; margin-bottom: 0.25rem;}}
+h2, h3 {{color: {INK}; letter-spacing: -0.015em;}}
+.app-sub {{color: {INK2}; font-size: 0.98rem; margin: -0.35rem 0 1.15rem 0; max-width: 72rem; line-height: 1.5;}}
+.app-eyebrow {{color: {BLUE}; font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; margin-bottom: .18rem;}}
+.sec-head {{margin: 1.5rem 0 0.55rem 0; padding-bottom: 0.35rem; border-bottom: 2px solid {LINE_C};
+            display: flex; align-items: baseline; justify-content: space-between; gap: 12px;}}
+.sec-head h3 {{margin: 0; font-size: 1.15rem; font-weight: 700; color: {INK};}}
+.sec-head span {{font-size: 0.82rem; color: {MUTED};}}
+.tiles {{display: grid; gap: 10px; margin: 6px 0 18px;}}
+.tile {{background: {SURFACE}; border: 1px solid {LINE_C}; border-top: 3px solid {BLUE};
+        border-radius: 8px; padding: 11px 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04);}}
+.tile .l {{color: {MUTED}; font-size: .69rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; line-height: 1.3;
+          min-height: 1.6em;}}
+.tile .v {{color: {INK}; font-size: 1.48rem; font-weight: 750; line-height: 1.25; white-space: nowrap; margin-top: 2px;}}
+.tile .s {{color: {INK2}; font-size: .78rem; margin-top: 2px;}}
+.stTabs [data-baseweb="tab-list"] {{gap: 0.5rem; border-bottom: 1px solid {LINE_C};}}
+.stTabs [data-baseweb="tab"] {{font-weight: 600; padding: 8px 14px; border-radius: 6px 6px 0 0;}}
 [data-testid="stCaptionContainer"] {{color: {MUTED};}}
+[data-testid="stMetric"] {{background: {SURFACE}; border: 1px solid {LINE_C}; border-radius: 8px; padding: 10px 14px;}}
 </style>
 """
+
+
+def section_head(title, note=""):
+    """Clean horizontal section divider with subtle subtitle for open vertical dashboards."""
+    from html import escape
+    n_html = f"<span>{escape(note)}</span>" if note else ""
+    st.markdown(f"<div class='sec-head'><h3>{escape(title)}</h3>{n_html}</div>", unsafe_allow_html=True)
 
 
 def style():
@@ -546,23 +560,23 @@ def pitch_map(cells, metric, fmt, mid, good_high=True, sequential=False, left_ha
     c["n"] = c.balls.astype(int).astype(str) + "b"
     X = alt.X("x:Q", scale=alt.Scale(domain=[-2.75, 1.65]), axis=None)
     Y = alt.Y("y:Q", scale=alt.Scale(domain=[-1.6, 14.4], reverse=True), axis=None)
-    ends = ["#3987e5", "#e66767"] if good_high else ["#e66767", "#3987e5"]
+    ends = ["#2563eb", "#dc2626"] if good_high else ["#dc2626", "#2563eb"]
     scale = (alt.Scale(range=SEQ) if sequential else
              alt.Scale(range=[ends[0], DIV_MID, ends[1]], domainMid=mid, interpolate="lab"))
     pitch = alt.Chart(pd.DataFrame({"x": [-1.52], "x2": [1.52], "y": [-1.2], "y2": [14.4]})).mark_rect(
-        color="#1d1c1a", stroke=GRID, cornerRadius=4).encode(x=X, x2="x2:Q", y=Y, y2="y2:Q")
+        color="#f1f5f9", stroke=GRID, cornerRadius=4).encode(x=X, x2="x2:Q", y=Y, y2="y2:Q")
     crease = alt.Chart(pd.DataFrame({"x": [-1.52], "x2": [1.52], "y": [0]})).mark_rule(color=INK2, strokeWidth=1.5).encode(
         x="x:Q", x2="x2:Q", y="y:Q")
     stumps = alt.Chart(pd.DataFrame({"x": [-0.135, -0.02, 0.095], "x2": [-0.095, 0.02, 0.135], "y": [-0.8] * 3, "y2": [-0.05] * 3})
                        ).mark_rect(color=INK).encode(x="x:Q", x2="x2:Q", y="y:Q", y2="y2:Q")
     tips = ["length", "line", "balls"] + [alt.Tooltip(f"{k}:Q", format=".2f") for k in c.columns[:len(cells.columns)]
                                          if k not in ("length", "line", "balls") and pd.api.types.is_numeric_dtype(c[k])]
-    rect = alt.Chart(c).mark_rect(stroke="#121211", strokeWidth=2, cornerRadius=3).encode(
+    rect = alt.Chart(c).mark_rect(stroke="#ffffff", strokeWidth=2, cornerRadius=3).encode(
         x="x:Q", x2="x2:Q", y="y:Q", y2="y2:Q", color=alt.Color(f"{metric}:Q", scale=scale, legend=alt.Legend(
             orient="bottom", title=metric, gradientLength=220)), tooltip=tips)
-    val = alt.Chart(c).mark_text(fontSize=13, fontWeight="bold", color="#ffffff", dy=-6).encode(
+    val = alt.Chart(c).mark_text(fontSize=13, fontWeight="bold", color="#0f172a", dy=-6).encode(
         x="cx:Q", y="cy:Q", text=alt.Text(f"{metric}:Q", format=fmt))
-    cnt = alt.Chart(c).mark_text(fontSize=9, color="#e6e4dd", opacity=.8, dy=9).encode(x="cx:Q", y="cy:Q", text="n:N")
+    cnt = alt.Chart(c).mark_text(fontSize=9, color="#334155", opacity=.9, dy=9).encode(x="cx:Q", y="cy:Q", text="n:N")
     lens = pd.DataFrame({"t": [f"{k} · {a}-{b} m" if k != "Short" else "Short · 10 m+" for k, (a, b) in LEN_M.items()],
                          "x": [-1.62] * 5, "y": [(a + b) / 2 for a, b in LEN_M.values()]})
     len_lab = alt.Chart(lens).mark_text(align="right", fontSize=11, color=INK2).encode(x="x:Q", y="y:Q", text="t:N")
@@ -586,7 +600,7 @@ def _field(R=205, inner=True):
         x=alt.X("x:Q", scale=alt.Scale(domain=[-R - 8, R + 8]), axis=None),
         y=alt.Y("y:Q", scale=alt.Scale(domain=[-R - 8, R + 8]), axis=None), order="o:Q", detail="ring:N",
         color=alt.Color("ring:N", scale=alt.Scale(domain=["boundary", "inner"], range=[INK2, GRID]), legend=None))
-    pitch = alt.Chart(pd.DataFrame({"x": [-4], "x2": [4], "y": [-22], "y2": [22]})).mark_rect(color="#3a3a37").encode(
+    pitch = alt.Chart(pd.DataFrame({"x": [-4], "x2": [4], "y": [-22], "y2": [22]})).mark_rect(color="#cbd5e1").encode(
         x="x:Q", x2="x2:Q", y="y:Q", y2="y2:Q")
     return ring + pitch
 
@@ -625,7 +639,7 @@ def catch_map(z, title=None, size=360):
     """Where catches were taken (caught dismissals with a recorded shot end point)."""
     import altair as alt
     d = _xy(z[(z.dismissal == "Caught") & z.ang.notna()])
-    dots = alt.Chart(d).mark_circle(size=70, color="#e66767", opacity=.9, stroke="#121211", strokeWidth=1).encode(
+    dots = alt.Chart(d).mark_circle(size=70, color="#dc2626", opacity=.9, stroke="#ffffff", strokeWidth=1).encode(
         x="x:Q", y="y:Q", tooltip=[alt.Tooltip("mag:Q", title="distance", format=".0f")])
     st.altair_chart(alt.layer(_field(), dots).resolve_scale(color="independent")
                     .properties(width=size, height=size, title=title or ""), width="content")
@@ -650,9 +664,9 @@ def wheel(z, left_handed, title=None, size=480):
     base = alt.Chart(g)
     ring = alt.Chart(pd.DataFrame({"t0": [0], "t1": [2 * np.pi]})).mark_arc(
         outerRadius=140, innerRadius=139, color=GRID).encode(theta=alt.Theta("t0:Q", scale=None), theta2="t1:Q")
-    arcs = base.mark_arc(innerRadius=0, stroke="#121211", strokeWidth=2, opacity=.95).encode(
+    arcs = base.mark_arc(innerRadius=0, stroke="#ffffff", strokeWidth=2, opacity=.92).encode(
         theta=alt.Theta("theta0:Q", scale=None), theta2="theta1:Q", radius=alt.Radius("r:Q", scale=None),
-        color=alt.value("#2a5c96"),
+        color=alt.value("#2563eb"),
         tooltip=["zone", "runs", alt.Tooltip("share:Q", format=".1f", title="% of runs"),
                  alt.Tooltip("sr:Q", format=".0f", title="strike rate"), "balls", "outs"])
     t1 = base.mark_text(radius=168, fontSize=13, fontWeight="bold", color=INK, dy=-7).encode(
@@ -675,10 +689,10 @@ def outcome_bars(x, by, order):
     t = x.assign(outcome=o).groupby([by, "outcome"], observed=True).size().rename("n").reset_index()
     t["pct"] = 100 * t.n / t.groupby(by, observed=True).n.transform("sum")
     t["rank"] = t.outcome.map({k: i for i, k in enumerate(OUTCOMES)})
-    st.altair_chart(alt.Chart(t).mark_bar(stroke="#121211", strokeWidth=2).encode(
+    st.altair_chart(alt.Chart(t).mark_bar(stroke="#ffffff", strokeWidth=2).encode(
         y=alt.Y(f"{by}:N", sort=order, title=None), x=alt.X("pct:Q", title="% of balls", stack="normalize",
                                                             axis=alt.Axis(format="%")),
-        color=alt.Color("outcome:N", title=None, scale=alt.Scale(domain=OUTCOMES, range=["#e66767", "#4a4a47", "#86b6ef", BLUE, ORANGE]),
+        color=alt.Color("outcome:N", title=None, scale=alt.Scale(domain=OUTCOMES, range=["#dc2626", "#94a3b8", "#60a5fa", BLUE, ORANGE]),
                         legend=alt.Legend(orient="top")),
         order="rank:Q", tooltip=[by, "outcome", alt.Tooltip("pct:Q", format=".1f"), "n"]).properties(height=34 * len(order) + 40),
         width="stretch")

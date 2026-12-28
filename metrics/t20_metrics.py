@@ -74,6 +74,28 @@ SAME_PLAYER = {"surya kumar ashok kumar yadav": "suryakumar yadav", "tejasvi": "
 # same person by career path (club to club, no shared season), where two players share the name
 SAME_ID = {"SM:1775637526362863": "CA:8108",  # J Suresh Kumar: Kovai 2022-24, Trichy 2025-26
            "CA:2561": "B:68649", "CA:10941": "B:37001", "CA:7936": "B:74538"}  # Varun Chakravarthy, T Natarajan, Sai Sudharsan
+# One player under two or more ids, because the feeds number players separately. Each pair was checked on name, team,
+# batting hand and bowling type, and never plays in the same match (link_ids checks). Namesakes stay apart: two Tom Rogers,
+# two Ollie Robinsons, two Daryl Mitchells, Mujeeb Ur Rahman of Afghanistan and of Qatar.
+SAME_ID.update({
+    "CA:10908": "B:17616", "CA:110": "B:17616", "CA:210": "B:16093", "CA:10911": "B:16093", "CA:13892": "B:15661", "CA:10982": "B:16096",
+    "CA:10785": "B:76160", "CA:271": "B:66734", "CA:272": "B:25242", "CA:211": "B:14164", "CA:10965": "B:14164", "CA:7702": "B:12990",
+    "CA:10872": "B:14771", "CA:2242": "B:18053", "CA:10923": "B:20227", "CA:14169": "B:81719", "CA:2689": "B:33718", "CA:10914": "B:17617",
+    "CA:605": "B:11326", "CA:10915": "B:11326", "CA:277": "B:20861", "CA:10916": "B:20861", "CA:206": "B:13144", "CA:10917": "B:13144",
+    "CA:3035": "B:11661", "CA:295": "B:10929", "CA:213": "B:11458", "CA:1027": "B:14334", "CA:575": "B:20393", "CA:833": "B:52964",
+    "CA:637": "B:65380", "CA:3484": "B:67706", "CA:290": "B:10934", "CA:722": "B:12612", "CA:1386": "B:16143", "CA:545": "B:17806",
+    "CA:46": "B:28502", "CA:3098": "B:53178", "CA:550": "B:17809", "CA:551": "B:20220", "CA:2930": "B:31681", "CA:1349": "B:46747",
+    "CA:269": "B:47015", "CA:4012": "B:68441", "CA:2969": "B:68802", "CA:4049": "B:72122", "CA:8630": "B:76339", "CA:11536": "B:78390",
+    "CA:1022": "B:11174", "CA:2661": "B:18757", "CA:13847": "B:81756", "CA:3210": "B:44778", "CA:404": "B:10917", "CA:509": "B:14771",
+    "CA:546": "B:12990", "CA:622": "B:12378", "CA:13795": "B:12378", "CA:11198": "B:11661", "CA:4007": "B:71371", "CA:14544": "B:83745",
+    "CA:8570": "B:76347", "CA:2728": "B:19401", "CA:7555": "B:15662", "CA:16507": "B:89623", "CA:228": "B:11656", "CA:560": "B:16089",
+    "CA:7646": "B:16089", "CS:712179023": "B:13574", "CS:3244171667": "B:15309", "CS:2814519009": "B:12802", "CS:2595634811": "B:12984", "CS:1690520784": "B:12300",
+    "CS:1691629864": "CA:1482", "CS:1098963095": "CA:400", "CS:230688066": "CA:7645", "CS:3111166015": "CA:356", "CS:3722224086": "B:12922", "CS:973234794": "B:16970",
+    "CS:695936730": "B:18577", "CS:3618874400": "CA:7542", "CA:8050": "B:67559", "CA:8093": "B:28710", "CA:8062": "B:75725", "CA:8080": "B:69519",
+    "CA:8055": "B:82996", "CA:13754": "B:82984", "CA:7933": "B:27214", "CA:7330": "B:27217", "CA:13768": "CA:8146", "CA:2464": "B:65375",
+    "CA:1755": "B:54798", "CA:3393": "B:29950", "CA:4013": "B:71356", "CA:355": "B:66379", "CA:14098": "B:34010", "CA:1087": "B:21294",
+    "CA:4009": "B:71388", "CA:10444": "B:77720", "CA:3905": "B:67505", "CA:2626": "B:15453", "CA:4405": "B:24577", "CA:7880": "B:74003",
+    "CA:10216": "B:65624", "CA:15293": "B:85631", "CA:16802": "B:90485", "CA:8096": "B:65776", "CA:8497": "B:76200", "CA:284": "B:46372"})
 SPELLING = {"B:68649": "Varun Chakravarthy"}  # bcci.tv misspells the name
 
 
@@ -86,7 +108,7 @@ SPELLING.update({
     "CA:10630": "Sheridon Gumbs",
     "CA:7132": "Ruan de Swardt",
     "CA:13940": "Jaydn Denly",
-    "CA:2661": "Ottniel Baartman",
+    "B:18757": "Ottniel Baartman",
     "CA:16968": "Dan Lategan",
     "CA:13941": "Ekansh Singh [CA:13941]",
     "CA:10130": "Daz Ahmed",
@@ -134,6 +156,17 @@ def link_names(a, b):
             if sum(p[0] == i for p in pairs) == 1 and sum(p[1] == j for p in pairs) == 1:
                 out[i] = j
     return out
+
+
+def link_ids(d):
+    """Apply SAME_ID. A pair that turns up in one match can't be one person, so it is left apart and reported."""
+    cols = ["batter_key", "bowler_key", "out_key"]
+    played = pd.concat([d[["match_id", c]].set_axis(["m", "k"], axis=1) for c in cols]).dropna().drop_duplicates()
+    met = set(played.k[played.assign(k=played.k.replace(SAME_ID)).duplicated(keep=False)])
+    if met:
+        print("WARNING: SAME_ID joins players who met in one match, left apart:", sorted(met))
+    for c in cols:
+        d[c] = d[c].replace({a: b for a, b in SAME_ID.items() if a not in met})
 
 
 def load(con):
@@ -251,8 +284,7 @@ def load(con):
                 who["key"] = who.key.replace(to_b)
                 for col in ("batter_key", "bowler_key", "out_key"):
                     d[col] = d[col].replace(to_b)
-    for col in ("batter_key", "bowler_key", "out_key"):
-        d[col] = d[col].replace(SAME_ID)
+    link_ids(d)
     ours = ~d.match_id.str.startswith(("CS:", "SM:"))  # once linked, show the bcci.tv / CA name
     known = {key: d[ours].groupby(key)[name].first() for key, name in (("batter_key", "batter_name"), ("bowler_key", "bowler"))}
     for key, name in (("batter_key", "batter_name"), ("bowler_key", "bowler")):

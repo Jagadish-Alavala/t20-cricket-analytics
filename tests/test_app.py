@@ -113,6 +113,8 @@ class TestAppLogicAndData(unittest.TestCase):
                 "entry_order_decisions_2026.csv",
                 "home7_squad_fit_2026.csv",
                 "venue_dew_profiles_2022_2026.csv",
+                "venue_fresh_vs_used_splits.csv",
+                "venue_start_time_splits.csv",
             ],
             "p3": [
                 "match_audit_summary.csv",
@@ -155,6 +157,71 @@ class TestAppLogicAndData(unittest.TestCase):
         self.assertIn("<!DOCTYPE html>", html)
         self.assertIn("Test Brief", html)
         self.assertIn("Player", html)
+
+    def test_attack_defence_and_six_phase_profile(self):
+        import matchup_profile as mp
+        # 6-phase boundaries: balls_before 0 (ov 1), 24 (ov 5), 36 (ov 7), 54 (ov 10), 72 (ov 13), 96 (ov 17)
+        s = mp.assign_six_phase(pd.Series([0, 24, 36, 54, 72, 96]))
+        self.assertEqual(s.tolist(), mp.SIX_PHASE_ORDER)
+
+        # Synthetic batter sample: strong vs SLA (away spin for RHB), weak vs Hard Lengths
+        rows = []
+        for i in range(25):
+            rows.append({
+                "match_id": f"m{i // 5}", "innings": 1, "batter": "Test RHB", "bat_hand": "Right",
+                "wide": 0, "kind": "spin", "style": "SLA", "length": "Good", "variation": "Stock",
+                "balls_before": 42 + (i % 12), "ball_no": i % 15 + 1, "entry_ball": 30,
+                "bat_runs": 4 if i % 2 == 0 else 1, "out": 0, "raa": 0.40, "waa": 0.05,
+            })
+        for i in range(25):
+            rows.append({
+                "match_id": f"m{i // 5}", "innings": 1, "batter": "Test RHB", "bat_hand": "Right",
+                "wide": 0, "kind": "pace", "style": "Pace", "length": "Back of length", "variation": "Stock",
+                "balls_before": 96 + (i % 12), "ball_no": i % 15 + 1, "entry_ball": 30,
+                "bat_runs": 0, "out": 1 if i % 5 == 0 else 0, "raa": -0.45, "waa": -0.06,
+            })
+        df = pd.DataFrame(rows)
+        mat = mp.attack_defence_matrix(df, batter_hand="Right", min_balls=15)
+        away = mat.loc[mat["Weapon"] == "Away-Turning Spin"].iloc[0]
+        hard = mat.loc[mat["Weapon"] == "Hard Lengths (BoL/Short)"].iloc[0]
+        self.assertGreaterEqual(away["Attack Score"], 1)
+        self.assertGreaterEqual(away["Defence Score"], 1)
+        self.assertLessEqual(hard["Attack Score"], -1)
+        self.assertLessEqual(hard["Defence Score"], -1)
+
+        ph6, meta = mp.six_phase_pacing(df, innings_mode="1st innings only")
+        self.assertEqual(meta["balls_total"], 50)
+        self.assertGreaterEqual(len(ph6), 2)
+        swm = mp.squad_weapon_matrix(df, ["Test RHB"], min_balls=15)
+        self.assertGreater(len(swm), 0)
+
+        bat_meta = pd.DataFrame([{"Batter": "Test RHB", "Hand": "RHB", "Entry over": 13}])
+        bowl_meta = pd.DataFrame([{"Bowler": "Test Bowler", "Style": "SLA", "PP%": 10.0, "Mid%": 80.0, "Death%": 10.0, "RAA saved/100": 8.0, "vs RHB RAA/100": 12.0, "vs LHB RAA/100": -4.0}])
+        roles = mp.classify_batter_roles(swm, bat_meta)
+        self.assertEqual(len(roles), 1)
+        self.assertEqual(roles.iloc[0]["Matchup Archetype"], "Spin Destroyer")
+        audit = mp.squad_structural_audit(bat_meta, bowl_meta, swm)
+        self.assertGreaterEqual(len(audit), 5)
+        traps = mp.bowler_vs_xi_traps(swm, bowl_meta, bat_meta)
+        self.assertEqual(len(traps), 1)
+        self.assertEqual(mp.pxib_tier(2.0), mp.PXIB_ORDER[0])
+        self.assertEqual(mp.pxib_tier(18.0), mp.PXIB_ORDER[4])
+        bat_meta["RAA/100"] = [10.0]
+        bowl_meta["Balls"] = [120]
+        ps, pwf = mp.additive_match_projection(180.0, 0.25, bat_meta, bowl_meta, audit)
+        self.assertAlmostEqual(ps["wp_bat1_pct"] + ps["wp_chase_pct"], 100.0, places=1)
+        self.assertEqual(len(pwf), 7)
+        self.assertEqual(mp.death_hitting_gate(192.0, 34.0, 60), "True Death Finisher (SR≥180 & Avg≥25)")
+        self.assertEqual(mp.death_hitting_gate(188.0, 13.0, 60), "Hollow High-SR Trap (Avg < 20)")
+        self.assertEqual(mp.sfro_tier(0.95), mp.SFRO_ORDER[0])
+        pct, lbl = mp.cap_risk_label(1.2, 120.0)
+        self.assertAlmostEqual(pct, 1.0, places=1)
+        self.assertIn("Zero structural risk", lbl)
+        pos_sp = mp.positional_entry_split(df)
+        self.assertGreater(len(pos_sp), 0)
+        df["impact"] = 0.25
+        sig = mp.contextual_form_signal(df, side="batter", window=5)
+        self.assertEqual(sig["status"], "GREEN")
 
 
 if __name__ == "__main__":

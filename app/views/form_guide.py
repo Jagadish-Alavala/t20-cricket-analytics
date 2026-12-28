@@ -207,7 +207,7 @@ if len(pts):
         tooltip=["Player", alt.Tooltip("RAA/100 (base):Q", format="+.1f"), alt.Tooltip("RAA/100:Q", format="+.1f"), alt.Tooltip("Δ RAA/100:Q", format="+.1f")],
     )
     lbl = base_ch.transform_filter(alt.datum["RAA/100"] >= float(pts["RAA/100"].nlargest(10).min())).mark_text(
-        dy=-10, fontSize=11, color="#c3c2b7"
+        dy=-10, fontSize=11, color="#334155"
     ).encode(text="Player:N")
     st.altair_chart((diag + dots + lbl).properties(height=360).interactive(), width="stretch")
 

@@ -3,7 +3,7 @@
 Ball-by-ball analytics for franchise GMs, coaches, scouts, and analysts. Organized by franchise department: auction valuation and walk-away bid ceilings, match-day MILP bowling plans and dugout win probability, 24-hour post-match execution reviews, and WPL domestic scouting.
 
 Three datasets feed the system:
-- **Metrics & ball-by-ball archive:** 5,565+ men's T20 matches (1.28M deliveries, IPL 2008–2026 plus internationals, SMAT, T20 Blast, BBL, CPL, SA20, and other leagues) plus 54,976 Women's T20 deliveries (WPL 2023–2026 & Indian domestic T20).
+- **Metrics & ball-by-ball archive:** 5,550+ men's T20 matches (1.28M deliveries, IPL 2008–2026 plus internationals, SMAT, T20 Blast, BBL, CPL, MLC, and other leagues; no SA20, PSL, BPL or LPL) plus 54,976 Women's T20 deliveries (WPL 2023–2026 & Indian domestic T20).
 - **Franchise decision pillars:** 802 historical IPL auction sales (2020–2027), 367 IPL matches (2022–2026) for MILP bowling optimization & Home-7 venue fit, and leave-match-out IPL 2026 spell attribution tables.
 - **Tactics sandbox (2020–2024):** ~459,000 deliveries with line, length, shot, and control tags across IPL plus seven leagues.
 
@@ -20,6 +20,7 @@ The hosted app runs on derived tables in `outputs/` and `app/data/` (including l
 
 | Department | Page | What it does |
 |---|---|---|
+| **Front page** | Cheat sheets | One card per batter (158), bowler (289) or ground (55): ranks since 2022, splits by bowling type, phase and batting hand, last 10 matches, and a plan line for players backtested on later matches (68% of "bowl this" picks for batters held up, 94% of "see off" and 68% of "attack" picks for bowlers). Built by `metrics/cheat_sheets.py` |
 | **GM & Auction** | Auction war room | Match Involvement × Archetype WAR, walk-forward pricing backtest (`r = 0.640`, `74.7%` band coverage), cheap substitutes, walk-away bid ceilings, 300-run Big Stack Monte Carlo, and 1-page printable GM brief |
 | **GM & Auction** | Player value | Season-by-season RAA, WAA, Impact, Adjusted Impact, and WPA across 14 leagues (Batting, Bowling, All-rounders) |
 | **GM & Auction** | Role & replacement scout | Phase specialists (PP, Middle, Death) and statistical replacement discovery by normalized role profile |

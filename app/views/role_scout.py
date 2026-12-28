@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from lib import BLUE, ORANGE, balls, footer, header, tiles
+from matchup_profile import death_hitting_gate
 
 BAT_ROLES = {
     "All phases": ["PP", "Mid1", "Mid2", "Slog"],
@@ -82,6 +83,7 @@ if side == "Batting":
     ps["r100"] = 100 * ps.raa / ps.b
     piv = ps["r100"].unstack()
     g["SR"] = 100 * g.Runs / g.Balls
+    g["Avg"] = g.Runs / g.Outs.replace(0, np.nan)
     g["Boundary %"] = 100 * g.Bnds / g.Balls
     g["Dot %"] = 100 * g.Dots / g.Balls
     g["Balls/dis"] = g.Balls / g.Outs.replace(0, np.nan)
@@ -90,6 +92,7 @@ if side == "Batting":
     g["Impact/100"] = 100 * g.Impact / g.Balls
     g["vs Pace RAA/100"] = piv.get("pace", np.nan)
     g["vs Spin RAA/100"] = piv.get("spin", np.nan)
+    g["Death Gate"] = [death_hitting_gate(sr, av, int(b)) for sr, av, b in zip(g["SR"], g["Avg"], g["Balls"])]
     g = g.reset_index().rename(columns={"batter": "Player"})
 
     sort_col = st.radio("Rank by", ["RAA/100", "WPA/100", "Impact/100", "SR"], horizontal=True)
@@ -104,15 +107,16 @@ if side == "Batting":
     ], min_w=170)
 
     N = st.column_config.NumberColumn
-    cols = ["Player", "Leagues", "Balls", "Runs", "SR", "Boundary %", "Dot %", "Balls/dis", "RAA/100", "WPA/100", "Impact/100", "vs Pace RAA/100", "vs Spin RAA/100"]
+    cols = ["Player", "Leagues", "Balls", "Runs", "Avg", "SR", "Boundary %", "Dot %", "RAA/100", "WPA/100", "Impact/100", "vs Pace RAA/100", "vs Spin RAA/100", "Death Gate"]
     st.dataframe(
         ranked[cols], width="stretch", height=430,
         column_config={
-            "SR": N(format="%.1f"), "Boundary %": N(format="%.1f"), "Dot %": N(format="%.1f"),
-            "Balls/dis": N(format="%.1f"), "RAA/100": N(format="%+.1f"), "WPA/100": N(format="%+.2f"),
+            "Avg": N(format="%.1f"), "SR": N(format="%.1f"), "Boundary %": N(format="%.1f"), "Dot %": N(format="%.1f"),
+            "RAA/100": N(format="%+.1f"), "WPA/100": N(format="%+.2f"),
             "Impact/100": N(format="%+.1f"), "vs Pace RAA/100": N(format="%+.1f"), "vs Spin RAA/100": N(format="%+.1f"),
         },
     )
+    st.caption("**Dual-Threshold Death Gate:** True Death Finisher requires `SR ≥ 180 AND Avg ≥ 25`; `SR ≥ 175` with `Avg < 20` is flagged as a *Hollow High-SR Trap*.")
 
     st.markdown("**Role profile: Strike rate vs RAA per 100 balls**")
     pts = ranked.head(200)
@@ -122,7 +126,7 @@ if side == "Batting":
         tooltip=["Player", "Leagues", "Balls", alt.Tooltip("SR:Q", format=".1f"), alt.Tooltip("RAA/100:Q", format="+.1f"), alt.Tooltip("WPA/100:Q", format="+.2f")],
     )
     lbl = base.transform_filter(alt.datum["RAA/100"] >= float(pts["RAA/100"].nlargest(10).min())).mark_text(
-        dy=-10, fontSize=11, color="#c3c2b7"
+        dy=-10, fontSize=11, color="#334155"
     ).encode(text="Player:N")
     st.altair_chart((dots + lbl).properties(height=360).interactive(), width="stretch")
 
@@ -196,6 +200,11 @@ else:
     lh = sub[sub.bat_hand == "Left"].groupby("bowler", observed=True).agg(r=("conceded", "sum"), l=("legal", "sum"))
     g["vs RHB Econ"] = (6 * rh.r / rh.l.replace(0, np.nan)).reindex(g.index)
     g["vs LHB Econ"] = (6 * lh.r / lh.l.replace(0, np.nan)).reindex(g.index)
+    g["IPL Readiness"] = np.where(
+        (g["Econ"] > 10.0) & (~g["Leagues"].str.contains("IPL", na=False)),
+        "Caution (>10 RPO non-IPL — part-timer risk)",
+        np.where(g["Econ"] <= 8.0, "High control (≤8.0)", "Standard"),
+    )
     g = g.reset_index().rename(columns={"bowler": "Player"})
 
     sort_col = st.radio("Rank by", ["RAA saved/100", "WPA/100", "Impact/100", "Econ"], horizontal=True)
@@ -210,7 +219,7 @@ else:
     ], min_w=170)
 
     N = st.column_config.NumberColumn
-    cols = ["Player", "Style", "Leagues", "Legal", "Wkts", "Econ", "Dot %", "Boundary %", "Balls/wkt", "RAA saved/100", "WPA/100", "Impact/100", "vs RHB Econ", "vs LHB Econ"]
+    cols = ["Player", "Style", "Leagues", "Legal", "Wkts", "Econ", "Dot %", "Boundary %", "Balls/wkt", "RAA saved/100", "WPA/100", "Impact/100", "vs RHB Econ", "vs LHB Econ", "IPL Readiness"]
     st.dataframe(
         ranked[cols], width="stretch", height=430,
         column_config={
@@ -232,7 +241,7 @@ else:
         tooltip=["Player", "Style", "Leagues", "Legal", alt.Tooltip("Econ:Q", format=".2f"), alt.Tooltip("RAA saved/100:Q", format="+.1f")],
     )
     lbl = base.transform_filter(alt.datum["RAA saved/100"] >= float(pts["RAA saved/100"].nlargest(10).min())).mark_text(
-        dy=-10, fontSize=11, color="#c3c2b7"
+        dy=-10, fontSize=11, color="#334155"
     ).encode(text="Player:N")
     st.altair_chart((dots + lbl).properties(height=360).interactive(), width="stretch")
 

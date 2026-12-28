@@ -148,7 +148,7 @@ with tab_rank:
         pts = base.mark_circle(size=120, color=BLUE, opacity=0.85).encode(
             tooltip=["Team", "Matches", alt.Tooltip("Bat RAA/100:Q", format="+.1f"), alt.Tooltip("Bowl RAA/100:Q", format="+.1f"), alt.Tooltip("Net RAA/100:Q", format="+.1f")]
         )
-        lbl = base.mark_text(dy=-11, fontSize=11, color="#c3c2b7").encode(text="Team:N")
+        lbl = base.mark_text(dy=-11, fontSize=11, color="#334155").encode(text="Team:N")
         st.altair_chart((pts + lbl).properties(height=360).interactive(), width="stretch")
 
 with tab_deep:
